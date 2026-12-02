@@ -46,7 +46,7 @@
     /* the page's layers, bottom to top: every layer that floats over the page takes one of these, so the order is
        decided here and not by numbers scattered through the file (small local ones, -1 to 6, stay where they are).
        Open dropdown lists sit in the browser's top layer, above all of these; --z-menu is only the fallback */
-    --z-nav: 40; --z-mini: 50; --z-menu: 60; --z-sheet: 80; --z-nav-section: 90; --z-perform: 95; --z-recv: 96;
+    --z-nav: 40; --z-mini: 50; --z-menu: 60; --z-sheet: 80; --z-nav-section: 90; --z-perform: 95; --z-recv: 96; --z-jump: 120;
     --z-card: 400; --z-toast: 900; --z-tip: 1000; --z-wait: 9999;
     --paper: #FFFFFF;
     --ink: #262523;
@@ -99,6 +99,9 @@
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; animation-timing-function: ease-out; }
   .nav { view-transition-name: nav; }
   ::view-transition-group(nav) { animation: none; }
+  /* the nav isn't cross-faded: only the live one shows, so the section pill slides once instead of a ghost of it fading out on the old tab */
+  ::view-transition-old(nav) { display: none; }
+  ::view-transition-new(nav) { animation: none; }
   /* ---------- Nav ---------- */
   .nav {
     position: sticky; top: 0; z-index: var(--z-nav); background: rgba(255, 255, 255, 0.86);
@@ -138,38 +141,40 @@
   .seg button.on { color: var(--ink); }
 
   /* ---------- Hero ---------- */
-  .hero { padding: 56px 0 44px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 24px 56px; align-items: start; }
-  .hero > .hl { padding-top: 18px; }
-  @media (min-width: 901px) { .hero:has(.hside:not([hidden])) h1 { font-size: clamp(44px, 5.4vw, 80px); } }
+  .hero { padding: 28px 0 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 24px 56px; align-items: start; }
+  .hero > .hl { padding-top: 6px; }
+  @media (min-width: 901px) { .hero:has(.hside:not([hidden])) h1 { font-size: clamp(36px, 4.4vw, 60px); } }
   .hero:has(.hside[hidden]) { grid-template-columns: minmax(0, 1fr); }
   @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); } }
   .eyebrow { font-size: 15px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
   .eyebrow .pip { width: 4px; height: 4px; border-radius: 999px; background: var(--ink-3); }
-  .hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(44px, 7vw, 80px); line-height: 1.02; letter-spacing: -0.045em; margin: 16px 0 0; }
+  .hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(36px, 5.6vw, 60px); line-height: 1.04; letter-spacing: -0.04em; margin: 10px 0 0; }
   .hero h1 .soft { color: var(--ink-3); }
-  .hero .sub { font-size: 18px; color: var(--ink-2); margin-top: 18px; max-width: 640px; }
-  .hero .credits { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 18px; font-size: 13px; color: var(--ink-2); }
+  .hero .sub { font-size: 17px; color: var(--ink-2); margin-top: 10px; max-width: 640px; }
+  .hero .credits { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; font-size: 13px; color: var(--ink-2); }
   .hero .credits b { color: var(--ink); font-weight: 600; }
-  .cta { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
-  /* the steps of learning a piece: plain rows with hairlines, a tick each, the next one said in ember */
-  .steps-w { margin-top: 30px; max-width: 520px; }
-  .steps-k { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
-  .steps { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
-  .step { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); }
-  .stck { flex: none; width: 44px; height: 52px; margin-left: -7px; display: grid; place-items: center; }
-  .stck i { width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 700; color: transparent;
+  .cta { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  /* the steps of learning a piece: one row of ticks and names, the next one in ink, and why it's next said once under them */
+  .steps-w { margin-top: 20px; }
+  .steps-k { margin: 0 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .step { display: flex; align-items: center; gap: 0; }
+  .stck { flex: none; width: 38px; height: 44px; margin-left: -7px; display: grid; place-items: center; }
+  .stck i { width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: transparent;
     box-shadow: inset 0 0 0 1.5px #CFCDC8; transition: background-color .2s, color .2s, box-shadow .2s, transform .2s var(--spring-ease); }
   .stck:hover i { box-shadow: inset 0 0 0 1.5px var(--ink-3); }
   .stck:active i { transform: scale(.9); }
   .step.done .stck i { background: var(--ok); color: #fff; box-shadow: none; }
+  .step.now .stck i { box-shadow: inset 0 0 0 1.5px var(--ember); }
   .step.ticked .stck i { animation: hckPop .45s var(--spring-ease); }
-  .stgo { flex: 1; min-width: 0; min-height: 52px; padding: 7px 0; display: grid; align-content: center; gap: 1px; text-align: left; }
-  .stn { font-size: 16px; font-weight: 500; color: var(--ink-2); transition: color .2s; }
-  .stn em { margin-left: 10px; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ember); }
+  .stgo { min-height: 44px; padding: 0 2px; display: flex; align-items: center; text-align: left; }
+  .stn { font-size: 15px; font-weight: 500; color: var(--ink-2); transition: color .2s; white-space: nowrap; }
   .step.now .stn { color: var(--ink); font-weight: 600; }
   .step.done .stn { color: var(--ink-3); }
-  .stw { font-size: 13px; color: var(--ink-3); }
   .stgo:hover .stn { color: var(--ink); }
+  .stw { margin: 0; font-size: 13px; color: var(--ink-3); }
+  @media (max-width: 600px) { .steps { display: grid; grid-template-columns: 1fr 1fr; } }
+  .stw em { margin-right: 6px; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ember); }
   @media (prefers-reduced-motion: reduce) { .step.ticked .stck i { animation: none; } }
   .perform #pfMemory[aria-pressed="true"] { background: rgb(var(--st-ink-rgb) / 0.12); }
   .btn {
@@ -289,11 +294,14 @@
   .menu > .trigger:hover { background: var(--wash); }
   .menu > .trigger .val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .menu > .trigger .chev { font-size: 10px; color: var(--ink-3); }
-  .menu.library > .trigger { max-width: 340px; font-weight: 500; }
+  .menu.library > .trigger { max-width: 480px; font-weight: 500; }
   /* the Pāth / piece menu gives way (its name trails off) rather than running into Playing beside it */
   .lib, .menu.library { min-width: 0; flex: 0 1 auto; }
-  .menu.library > .trigger { max-width: min(340px, 100%); min-width: 0; }
+  .menu.library > .trigger { max-width: min(480px, 100%); min-width: 0; }
   .menu.library > .trigger .val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* the bandish pill: its name, then its rāg in grey (the rāg is what gives way) */
+  #libPick .val b { font-weight: 600; }
+  #libPick .val .vr { margin-left: 7px; font-weight: 400; color: var(--ink-3); }
   .status { flex: none; }
   .menu .pop .mhead { padding: 10px 12px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
   .lib { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -536,6 +544,45 @@
   .chip { flex: none; font-size: 13px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
   .chip:hover { background: var(--wash); color: var(--ink); }
   .sheet-body { flex: 1; min-height: 0; position: relative; overflow-y: auto; padding: 6px 8px 16px; }
+  /* ---------- Jump to (⌘K): one box for any piece, rāg, recording or page ---------- */
+  .jumpbtn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 9px 0 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); flex: none; }
+  .jumpbtn:hover { background: var(--wash); color: var(--ink); }
+  .jumpbtn .sym { width: 15px; height: 15px; fill: currentColor; }
+  .starbtn { width: 32px; padding: 0; justify-content: center; }
+  /* ★, Jump to and Practice sit close together, so the piece's pill has the room */
+  .nav .starbtn + .jumpbtn, .nav .jumpbtn + .riyazbtn { margin-left: -14px; }
+  @media (max-width: 1279px) { .jumpbtn .kbd { display: none; } .jumpbtn:not(.starbtn) { width: 32px; padding: 0; justify-content: center; } }
+  .starbtn .sym { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+  .starbtn.on { color: var(--ember); }
+  .starbtn.on .sym { fill: currentColor; }
+  .jk-star { margin-right: 6px; color: var(--ember); }
+  .jk-note { padding: 6px 12px 10px; font-size: 13px; color: var(--ink-3); }
+  .jumpbtn .kbd, .jk .kbd { font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; color: var(--ink-3); background: #fff; }
+  @media (pointer: coarse) { .jumpbtn .kbd { display: none; } .jumpbtn { width: 32px; padding: 0; justify-content: center; } }
+  .sheet.jk { z-index: var(--z-jump); padding-top: 12vh; }
+  .jk .sheet-card { max-width: 580px; max-height: min(560px, 76vh); animation: jkIn .32s var(--spring-ease) both; }
+  @keyframes jkIn { from { opacity: 0; transform: translateY(-10px) scale(0.97); } }
+  .jk .sheet-top { padding: 12px 12px 8px; }
+  .jk .sheet-top input { font-size: 17px; }
+  .jk-list { padding: 2px 8px 8px; }
+  .jk-ind { position: absolute; left: 8px; right: 8px; top: 0; height: 0; border-radius: 12px; background: var(--wash); box-shadow: inset 0 0 0 1px var(--line);
+    transition: transform .26s var(--spring-ease), height .2s ease, opacity .12s; pointer-events: none; }
+  .jk-ind.still { transition: none; }
+  .jk-row { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; cursor: pointer; }
+  .jk-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 15px; font-weight: 500; color: var(--ink); }
+  .jk-n, .jk-m { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jk-m { font-size: 12.5px; font-weight: 400; color: var(--ink-3); }
+  .jk-k { flex: none; font-size: 12px; color: var(--ink-3); }
+  .jk-row[aria-selected="true"] .jk-k { color: var(--ink-2); }
+  .jk-h { padding: 12px 12px 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+  .jk-empty { padding: 18px 12px; color: var(--ink-3); font-size: 14px; }
+  .jk-foot { flex: none; display: flex; gap: 16px; padding: 9px 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
+  @media (pointer: coarse) { .jk-foot { display: none; } }
+  @media (max-width: 760px) {
+    .sheet.jk { align-items: flex-start; padding: 10px; }
+    .jk .sheet-card { border-radius: 20px; max-height: 70vh; }
+  }
+  @media (prefers-reduced-motion: reduce) { .jk .sheet-card { animation: none; } .jk-ind { transition: none; } }
   .lgrp + .lgrp { margin-top: 8px; }
   .lgh { position: sticky; top: -6px; z-index: 1; background: #fff; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 10px 10px 6px; }
   .lgh h3 { margin: 0; font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
@@ -616,6 +663,11 @@
   .info > div { border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
   .info .k { display: block; font-size: 13px; font-weight: 500; color: var(--ink-3); margin-bottom: 6px; }
   .info .v { font-size: 15px; color: var(--ink); }
+  /* About the rāg on a piece: one line of facts, a dot between, and the way to its own page */
+  .rline { grid-column: 1 / -1; margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; font-size: 16px; color: var(--ink-2); }
+  .rline > span + span::before, .rline > span + a::before { content: "·"; margin: 0 10px; color: var(--ink-3); }
+  .rline a { margin-left: auto; padding-left: 16px; font-weight: 500; color: var(--ink); text-decoration: none; }
+  .rline a:hover { text-decoration: underline; text-underline-offset: 3px; }
   /* a playable phrase: a small play button, then each svara lights in its colour as it's sung */
   .phr { display: inline; }
   .phplay { display: inline-grid; place-items: center; width: 24px; height: 24px; margin: 0 6px 0 0; padding: 0; border-radius: 999px; background: var(--ink); color: #fff; vertical-align: 0.05em; } /* its middle on the letters' middle (octave dots hang outside) */
@@ -831,8 +883,7 @@
     .lib { order: 3; width: 100%; }
     #picker, #libPick { flex: 1; min-width: 0; }
     #picker > .trigger, #libPick > .trigger { width: 100%; max-width: none; justify-content: space-between; }
-    .nav .sp { display: none; }
-    .riyazbtn { margin-left: auto; }
+    /* the tabs take the next row; the spacer keeps Jump to and Practice on the right of the first */
     .learn { grid-template-columns: minmax(0, 1fr); }
     .lines { border-right: none; border-bottom: 1px solid var(--line); max-height: 260px; }
   }
@@ -1185,7 +1236,7 @@
   .linkbtn { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: rgb(38 37 35 / 0.28); text-underline-offset: 3px; transition: text-decoration-color .15s; }
   .linkbtn:hover { text-decoration-color: currentColor; }
   /* Ask Claude: a quiet action that says what it did in its own place for a moment */
-  .askline { margin: 14px 0 0; }
+  .askline { margin: 10px 0 0; }
   .askbtn { min-height: 44px; font-size: 14px; }
   .askbtn.said { text-decoration: none; cursor: default; }
   #recBkInfo.warn { color: var(--ember); }
@@ -1210,7 +1261,7 @@
   .rgx-now { margin: 2px 2px 12px; font-size: 14px; color: var(--ink-2); }
   .rgx-now a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: rgb(38 37 35 / 0.28); text-underline-offset: 3px; }
   /* plain rows with hairlines, not tiles: yours with their counts and time, all of them in two columns */
-  .rgx-rows, .rgx-cols { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 0 16px; }
+  .rgx-rows, .rgx-cols { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .rgx-row { display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 16px; padding: 11px 0; color: var(--ink); text-decoration: none; }
   .rgx-row + .rgx-row { border-top: 1px solid var(--line); }
   .rgx-row:hover b { text-decoration: underline; text-decoration-color: rgb(38 37 35 / 0.3); text-underline-offset: 3px; }
@@ -1228,7 +1279,11 @@
   .rgx-more { display: inline-block; margin: 12px 2px 0; font-size: 14px; }
   .rgx-empty, .rgx-note { color: var(--ink-3); font-size: 14px; }
   .rgx-hd { margin: 8px 0 6px; }
-  .rgx-hd h2 { font-size: 30px; margin: 4px 0 12px; }
+  .rgx-hd h2 { font-size: clamp(32px, 4.4vw, 48px); letter-spacing: -0.035em; line-height: 1.1; margin: 4px 0 12px; }
+  /* on a rāg's own page, "Rāgs" is the way back, small, and the rāg's name is the title */
+  .rgx #rgxBack:not([hidden]) ~ .rl-hd h2 { font-size: 17px; letter-spacing: 0; color: var(--ink-2); }
+  .rgx #rgxBack:not([hidden]) ~ .rl-hd .rl-count { display: none; }
+  .rgx .rl-top:has(#rgxBack:not([hidden])) { padding-top: 24px; padding-bottom: 4px; }
   .rgx-eb { font-size: 13px; color: var(--ink-3); }
   .rgx-src { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-3); }
   .rgx-about { margin: 12px 0 0; display: grid; gap: 6px; font-size: 14px; }
@@ -1435,7 +1490,7 @@
   .rs-sync-a .btn { height: 38px; padding: 0 16px; font-size: 14px; }
   .rs-sync-a .linkbtn { font-size: 13px; color: var(--ink-2); font-weight: 500; }
   /* the Recordings page: full screen, the content in a column */
-  .rlib { padding: 0; background: var(--wash); align-items: stretch; top: var(--navh, 0px); }
+  .rlib { padding: 0; background: var(--paper); align-items: stretch; top: var(--navh, 0px); }
   body.rl-page .nav { z-index: var(--z-nav-section); border-bottom-color: var(--line); } /* Recordings is a section: the nav stays over it */
   .rl-what { background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
   .rl-wh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
@@ -1462,11 +1517,12 @@
   .my-go { display: flex; align-items: center; gap: 10px; padding: 12px 16px 16px; }
   .my-err { flex: 1; font-size: 13px; color: var(--flame); }
   .my-go .btn[disabled] { opacity: .45; cursor: default; }
-  .rlib .sheet-card { --gut: max(16px, calc((100% - 940px) / 2)); max-width: none; max-height: none; height: 100%; border: 0; border-radius: 0; box-shadow: none; background: var(--wash); position: relative; animation: rlIn .32s var(--spring-ease); }
+  .rlib .sheet-card { --gut: max(24px, calc((100% - 1072px) / 2)); max-width: none; max-height: none; height: 100%; border: 0; border-radius: 0; box-shadow: none; background: var(--paper); position: relative; animation: rlIn .32s var(--spring-ease); }
   @keyframes rlIn { from { opacity: 0; transform: translateY(18px) scale(.99); } }
-  .rl-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 20px var(--gut) 12px; }
+  .rl-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 40px var(--gut) 16px; }
+  @media (max-width: 900px) { .rlib .sheet-card { --gut: 16px; } .rl-top { padding-top: 24px; } }
   .rl-hd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .rl-hd h2 { margin: 0; font-size: 26px; }
+  .rl-hd h2 { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.035em; line-height: 1.1; }
   .rl-count { font-size: 13px; color: var(--ink-3); }
   .rl-bk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 13px; color: var(--ink-3); }
   .rl-bk[hidden] { display: none; }
@@ -1480,7 +1536,7 @@
   .rl-tools[hidden] { display: none; }
   .rl-tools input, .rl-tools select { height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); font: inherit; font-size: 15px; color: var(--ink); padding: 0 12px; }
   .rl-tools input { flex: 1; min-width: 200px; font-size: 16px; }
-  .rl-tools input:focus { outline: 2px solid var(--ember); outline-offset: 0; }
+  .rl-tools input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
   .rl-tools select[hidden] { display: none; }
   .rl-chips { width: 100%; padding: 2px 0 0; border: 0; }
   .chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -1489,32 +1545,32 @@
   .rlib .rs-sync { margin: 22px 0 0; background: var(--paper); }
   .rlib .rec.busy { background: var(--paper); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
   .rl-grp { margin-top: 10px; }
-  .rl-gh { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; gap: 8px; padding: 10px 4px 6px; background: var(--wash); }
+  .rl-gh { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; gap: 8px; padding: 18px 0 8px; background: var(--paper); }
   .rl-gh b { font-family: var(--display); font-size: 15px; font-weight: 600; }
   .rl-gh span { font-size: 12px; color: var(--ink-3); }
   .rl-gh i { font-style: normal; font-size: 13px; color: var(--ink-3); }
-  .rl-row { display: grid; grid-template-columns: auto 120px 1fr auto; align-items: center; gap: 4px 14px; padding: 12px 14px 12px 8px; margin-bottom: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; transition: border-color .2s, box-shadow .2s, transform .2s var(--spring-ease); }
-  .rl-row:hover { box-shadow: 0 6px 22px rgba(21, 20, 19, 0.06); }
-  .rl-row.sel { border-color: var(--ember); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ember) 14%, transparent); }
-  .rl-row.open { box-shadow: 0 10px 30px rgba(21, 20, 19, 0.08); }
+  /* plain rows with hairlines, like the rest of the app; a chosen one gets a soft wash */
+  .rl-row { display: grid; grid-template-columns: auto 120px 1fr auto; align-items: center; gap: 4px 14px; padding: 14px 4px 14px 0; border-top: 1px solid var(--line); transition: background-color .2s; }
+  .rl-grp > .rl-row:last-child, .rl-row:last-child { border-bottom: 1px solid var(--line); }
+  .rl-row.sel { background: var(--wash); }
   .rl-row.fresh { position: relative; isolation: isolate; animation: rlFresh 1.4s var(--spring-ease); }
   @keyframes rlFresh { 0% { opacity: 0; transform: translateY(-10px) scale(.98); } 40% { opacity: 1; transform: none; } }
   .rl-row.fresh::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--core); pointer-events: none; z-index: -1; animation: rlFreshTint 1.4s ease-out forwards; }
   @keyframes rlFreshTint { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
   .rl-ck { display: grid; place-items: center; width: 28px; height: 44px; cursor: pointer; }
-  .rl-ck input { width: 18px; height: 18px; accent-color: var(--ember); cursor: pointer; }
+  .rl-ck input { width: 18px; height: 18px; accent-color: var(--ink); cursor: pointer; }
   .rl-th { width: 120px; height: 44px; border-radius: 10px; background: var(--wash); overflow: hidden; transition: transform .2s var(--spring-ease); }
   .rl-th:hover { transform: scale(1.04); }
   .rl-spark { display: block; width: 100%; height: 100%; }
   .rl-m { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .rl-t { text-align: left; font-size: 16px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rl-t:hover { color: var(--ember); }
+  .rl-t:hover { text-decoration: underline; text-decoration-color: rgb(38 37 35 / 0.3); text-underline-offset: 3px; }
   .rl-s { font-size: 13px; color: var(--ink-3); line-height: 1.4; }
   .rl-s a { color: var(--ink-2); font-weight: 500; text-decoration: none; }
   .rl-s a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .rl-bs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
   .rl-b { font-size: 12px; line-height: 1; padding: 5px 9px; border-radius: 999px; background: var(--wash); color: var(--ink-2); font-weight: 500; }
-  .rl-b.v { background: color-mix(in srgb, var(--ember) 12%, transparent); color: #B9541C; }
+  .rl-b.v { background: var(--wash); color: var(--ink-2); }
   .rl-b.ok { background: color-mix(in srgb, var(--ok) 13%, transparent); color: #00805A; }
   .rl-b.warn { background: color-mix(in srgb, var(--wait) 15%, transparent); color: #A06300; }
   .rl-b.tag::before { content: "# "; opacity: .5; }
@@ -1578,6 +1634,10 @@
   .rg-m span { display: block; height: 100%; width: var(--p); border-radius: 2px; background: var(--ember); transform-origin: left; animation: rgFill .7s var(--spring-ease) both; animation-delay: var(--d); }
   @keyframes rgFill { from { transform: scaleX(0); } }
   .rg-n { font-size: 12px; color: var(--ink-3); font-style: italic; }
+  /* in the Recordings list the guesses stay quiet: the rāg it has ringed in ink, the bars in grey */
+  .rlib .rg-i.on { box-shadow: inset 0 0 0 1px var(--ink-2); }
+  .rlib .rg-m span { background: var(--ink-3); }
+  .rlib .rg-b:hover { background: color-mix(in srgb, var(--ink) 6%, var(--wash)); }
   .rl-guess { margin-top: 6px; }
   .rv-guess { margin-top: 8px; }
   .rv-guess:empty { display: none; }
@@ -1595,12 +1655,13 @@
 
   /* ---------- Home (#home) ---------- */
   /* the plan is the page on Home, so the top bar's Practice (which opens it) would say it twice */
-  body.home .wrap, body.home .mini, body.home #picker, body.home #libPick, body.home #kindPick, body.home #riyazBtn { display: none !important; }
+  body.home .wrap, body.home .mini, body.home #picker, body.home #libPick, body.home #kindPick { display: none !important; }
+  body.home #riyazBtn { visibility: hidden; } /* not on Home, but its room is kept so the tabs don't move */
   body.home #kind .ind { opacity: 0; }
   a.brand { color: inherit; text-decoration: none; border-radius: 8px; }
   a.brand:hover .mark { transform: rotate(-8deg) scale(1.06); }
   .brand .mark { transition: transform .35s var(--spring-ease); }
-  .home { max-width: 1120px; margin: 0 auto; padding: 0 24px 120px; }
+  main.home { max-width: 1120px; margin: 0 auto; padding: 0 24px 120px; }
   .home[hidden] { display: none; }
   .hin { display: flex; flex-direction: column; gap: 22px; }
   .home.enter .hin > *, .home.enter .hgrid > * { animation: homeIn .6s var(--spring-ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
@@ -1732,7 +1793,7 @@
   .hkind small { font-size: 12px; line-height: 1.35; color: var(--ink-3); } /* number, name, then what's in it: one column, so every tile lines up */
 
   @media (max-width: 680px) {
-    .home { padding: 0 16px 100px; }
+    main.home { padding: 0 16px 100px; }
     .hhead { padding-top: 28px; }
     .hweek { align-items: flex-start; }
     .htoday { padding: 22px 18px 20px; border-radius: 24px; }
@@ -1916,10 +1977,12 @@
 <nav class="nav" id="nav">
   <div class="in">
     <a class="brand" href="#home" aria-label="Sangeet Diary: home"><svg class="mark" viewBox="0 0 104 104" aria-hidden="true"><path d="M12 74 L17 74 C22 74 21 44 26 44 L29 44 C34 44 33 30 38 30 L41 30 C46 30 45 44 50 44 L52 44 C57 44 56 60 61 60"/><path class="sa" d="M61 60 L90 60"/></svg>Sangeet Diary</a>
-    <div class="sp"></div>
-    <button type="button" class="riyazbtn" id="riyazBtn">Practice<span class="rdot" id="riyazDot"></span></button>
     <div class="lib"><div class="seg" id="kind" aria-label="Section"></div><div class="menu kindpick" id="kindPick" aria-label="Kind of piece"></div><div class="menu library" id="picker" aria-label="Piece"></div><div class="menu library" id="libPick" hidden><button type="button" class="trigger" aria-haspopup="dialog"><span class="val"></span><span class="chev"></span></button></div></div>
+    <div class="sp"></div>
     <span class="status" id="status" data-s="stopped"><span class="dot"></span><span id="statusTxt">Ready</span></span>
+    <button type="button" class="jumpbtn starbtn" id="starBtn" aria-label="Practicing daily" aria-haspopup="dialog" title="Practicing daily: your starred pieces"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a1 1 0 0 1 .9.6l2.2 4.6 5 .7a1 1 0 0 1 .6 1.7l-3.7 3.6.9 5a1 1 0 0 1-1.5 1.1L12 18.1l-4.5 2.4A1 1 0 0 1 6 19.4l.9-5-3.7-3.6a1 1 0 0 1 .6-1.7l5-.7 2.2-4.6a1 1 0 0 1 .9-.6z"/></svg></button>
+    <button type="button" class="jumpbtn" id="jumpBtn" aria-label="Jump to" aria-haspopup="dialog"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3.5a7 7 0 0 1 5.6 11.2l4 4a1.1 1.1 0 0 1-1.6 1.6l-4-4A7 7 0 1 1 10.5 3.5zm0 2.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6z"/></svg><span class="kbd" id="jumpKey" aria-hidden="true"></span></button>
+    <button type="button" class="riyazbtn" id="riyazBtn">Practice<span class="rdot" id="riyazDot"></span></button>
   </div>
 </nav>
 
@@ -2107,6 +2170,14 @@
       </details></div>
     <div class="rl-bar" id="rlBar" aria-hidden="true"></div>
     <div class="rl-drop" aria-hidden="true"><b>Drop to add</b><span>named from each file; fix anything after</span></div>
+  </div>
+</div>
+
+<div class="sheet jk" id="jump" role="dialog" aria-modal="true" aria-label="Jump to" hidden>
+  <div class="sheet-card">
+    <div class="sheet-top"><input type="text" id="jkInput" placeholder="Jump to a piece, rāg, recording or page" aria-label="Jump to" role="combobox" aria-expanded="true" aria-controls="jkList" aria-autocomplete="list" autocomplete="off" spellcheck="false"></div>
+    <div class="sheet-body jk-list" id="jkList" role="listbox" aria-label="Matches"></div>
+    <div class="jk-foot" aria-hidden="true"><span><span class="kbd">↑</span> <span class="kbd">↓</span> choose</span><span><span class="kbd">Enter</span> open</span><span><span class="kbd">Esc</span> close</span></div>
   </div>
 </div>
 
@@ -2654,7 +2725,7 @@ function applyRaag(b) {
     L.d = alankarText(row, row.n, true);
   });
   Object.assign(b, { raagId: r.id, raagName: r.name, raag: r.info, scale: r.scale, andolan: r.andolan });
-  b.title = `<span class="dev">${b.lessonDev} · </span>${r.kind === 'thaat' ? '' : 'Rāg '}${r.name} <span class="dev">(${r.dev})</span>`;
+  b.title = `${b.lessonDev ? `<span class="dev">${b.lessonDev} · </span>` : ""}${r.kind === 'thaat' ? '' : 'Rāg '}${r.name} <span class="dev">(${r.dev})</span>`;
 }
 
 // lessons (the class notes) are hidden for now: they're still built, and pieces still know which classes they came
@@ -2803,8 +2874,12 @@ function renderHeader() {
     <aside class="hside" id="hside" hidden></aside>`;
   renderHeroSide();
   const more = B.kind !== 'alankar' && B.raagId && !B.raagId.startsWith('thaat-') && RAAGS.find(x => x.id === B.raagId);
-  $('raagInfo').innerHTML = B.raag.map(([k, v], i) => `<div><span class="k">${k}</span><span class="v">${PHRASE_ROW.test(k) ? phraseHTML(v, 'r' + i, k) : v}</span></div>`).join('') + raagNotebook()
-    + (more ? `<a class="rgx-more" href="#raags/${more.id}">All about ${more.name}: hear it, sing it, tell it apart →</a>` : '');
+  // one line: its thāṭ, time and vādī (āroh, avaroh and pakad are in Warm up; the rest is on the rāg's own page)
+  const ri = k => ((B.raag || []).find(([key]) => fold(key).startsWith(k))?.[1] || '').replace(/<[^>]*>/g, '').split(/ \(| — |; /)[0].trim();
+  const vs = ri('vadi').split(/\s*\/\s*/), facts = [ri('that') && `${ri('that')} thāṭ`, ri('time'),
+    vs[0] && `Vādī ${vs[0]}${vs[1] ? `, saṃvādī ${vs[1]}` : ''}`].filter(Boolean);
+  $('raagInfo').innerHTML = `<p class="rline">${facts.map(f => `<span>${f}</span>`).join('')}${
+    more ? `<a href="#raags/${more.id}">All about ${more.name} →</a>` : ''}</p>` + raagNotebook();
   $('poemNote').innerHTML = B.poemNote;
   $('wordsCard').hidden = !B.wordsShown;
   $('wordsHead').textContent = B.poem.some(x => x.e) ? 'Words & meaning' : 'Words';
@@ -5958,13 +6033,22 @@ function recDBWait(on) {
   document.body.append(el);
 }
 async function recTx(mode, fn, store = 'recordings') {
+  const write = mode === 'readwrite' && store === 'recordings';
+  if (write) REC_SHOWN = null;
   const db = await recDB();
   return new Promise((ok, no) => {
     const tx = db.transaction(store, mode), req = fn(tx.objectStore(store));
-    tx.oncomplete = () => ok(req?.result);
+    tx.oncomplete = () => { if (write) REC_SHOWN = null; ok(req?.result); };
     tx.onerror = () => no(tx.error);
   });
 }
+/* Every recording, read once and shared by the pages that only show them (Rāgs, Recordings, Home, Jump to) until
+ * something is saved: each read copies every recording's pitch line (20–75 ms for 53). Don't change what it gives:
+ * read with recGet to change a recording. */
+let REC_SHOWN = null;
+const recAllShown = () => (REC_SHOWN ??= recTx('readonly', st => st.getAll()).catch(e => { REC_SHOWN = null; throw e; }));
+// another tab (or the Mac helper) may have saved one while this page was away: read again when it's back
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => { if (!document.hidden) REC_SHOWN = null; });
 const recAll = piece => recTx('readonly', st => st.index('piece').getAll(piece));
 const recGet = id => recTx('readonly', st => st.get(id));
 const recPut = r => recTx('readwrite', st => st.put(r));
@@ -10650,8 +10734,10 @@ async function rgxRender() {
   // drawn straight away from what's known, again once the recordings are read
   if (!RGX.recs.length && RL?.all?.length) RGX.recs = RL.all;
   draw();
-  try { RGX.recs = await recTx('readonly', st => st.getAll()); } catch { return; }
-  if (!$('raagsheet').hidden) draw();
+  const was = RGX.recs.map(x => `${x.id}|${x.raagId || ''}|${x.piece || ''}`).join();
+  try { RGX.recs = await recAllShown(); } catch { return; }
+  // drawn again only if the recordings changed: the page comes in once
+  if (!$('raagsheet').hidden && RGX.recs.map(x => `${x.id}|${x.raagId || ''}|${x.piece || ''}`).join() !== was) draw();
 }
 
 /* ---- opening: #raags, #raags/<id>; a page under the nav with its own tab ---- */
@@ -10666,11 +10752,11 @@ function raagsOpen(id = null, fromHash = false) {
   if (!fromHash && location.hash !== want) history.pushState({ raags: 1 }, '', want);
   if (sheet.hidden) {
     sheet.hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('rl-page');
-    if (typeof rlNavH === 'function') rlNavH();
     UI.kind?.set('raags');
     $('picker').hidden = $('libPick').hidden = $('kindPick').hidden = true;
+    if (typeof rlNavH === 'function') rlNavH(); // after the piece menus hide: the nav is a row shorter on a phone
   }
-  rgxRender().then(() => { if (was !== id) sheet.querySelector('.rgx-scroll').scrollTop = 0; });
+  return rgxRender().then(() => { if (was !== id) sheet.querySelector('.rgx-scroll').scrollTop = 0; });
 }
 function raagsClose() {
   const sheet = $('raagsheet');
@@ -11116,7 +11202,8 @@ function stepsHTML(b) {
   const free = b.mode === 'notebook' || b.taal === 'free', rows = stepsFor(stepsDone(b.id), free);
   return `<div class="steps-w"><p class="steps-k">Learn it in this order</p><ol class="steps">${rows.map((s, i) => `<li class="step${s.done ? ' done' : ''}${s.now ? ' now' : ''}">
     <button type="button" class="stck" data-steptick="${i}" aria-pressed="${s.done}" aria-label="${s.name}: ${s.done ? 'done, tap to open it again' : 'mark it steady'}"><i>✓</i></button>
-    <button type="button" class="stgo" data-step="${s.k}"><span class="stn">${s.name}${s.now ? '<em>next</em>' : ''}</span><span class="stw">${s.why}</span></button></li>`).join('')}</ol></div>`;
+    <button type="button" class="stgo" data-step="${s.k}" title="${s.why}"><span class="stn">${s.name}</span></button></li>`).join('')}</ol>${
+    (n => n ? `<p class="stw"><em>Next</em> ${n.name}: ${n.why[0].toLowerCase() + n.why.slice(1)}</p>` : '')(rows.find(s => s.now))}</div>`;
 }
 function stepGo(k) {
   if (k === 'listen') { stop(); togglePlay(); return; } // the app plays it from the top, the page following
@@ -11219,7 +11306,7 @@ async function renderRecSheet() {
   const box = $('rsList');
   if (!box || $('recsheet').hidden) return;
   let all = [];
-  try { all = await recTx('readonly', st => st.getAll()); } catch {}
+  try { all = await recAllShown(); } catch {}
   RL.all = all;
   // the Share-shortcut steps: open on an empty page; the link to them goes once something has come in from the inbox
   const share = $('rlShare');
@@ -11273,7 +11360,10 @@ async function renderRecSheet() {
   const total = all.reduce((t, r) => t + (r.duration || 0), 0);
   renderRecBackup(); // the backup line under the count
   $('rlCount').textContent = all.length ? `${all.length} recording${all.length === 1 ? '' : 's'} · ${rlTime(total)}${list.length !== all.length ? ` · ${list.length} shown` : ''}` : '';
-  box.querySelectorAll('.rl-spark').forEach(cv => { const r = all.find(x => x.id === cv.dataset.id); if (r) rlSpark(cv, r, !RL.drawn.has(r.id)); });
+  // every thumbnail's size is read first and drawn after: reading one after another's resize laid the page out
+  // again for each (53 of them took 260 ms)
+  const cvs = [...box.querySelectorAll('.rl-spark')], sizes = cvs.map(cv => [cv.clientWidth, cv.clientHeight]), byId = new Map(all.map(r => [r.id, r]));
+  cvs.forEach((cv, i) => { const r = byId.get(cv.dataset.id); if (r) rlSpark(cv, r, !RL.drawn.has(r.id), sizes[i]); });
   rlBar();
   if (RL.fresh.size) setTimeout(() => RL.fresh.clear(), 2500);
 }
@@ -11401,19 +11491,24 @@ function rlBar() {
 
 /* ---- the pitch line, small: each slice of the recording as its middle pitch, against Sa and tār Sa; drawn in
    from the left the first time it's shown ---- */
-function rlSpark(cv, r, grow) {
-  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !r.hz?.length) return;
+function rlSpark(cv, r, grow, [w, h] = [cv.clientWidth, cv.clientHeight]) {
+  if (!w || !r.hz?.length) return;
   const dpr = devicePixelRatio || 1; cv.width = w * dpr; cv.height = h * dpr;
   const c = cv.getContext('2d'); c.scale(dpr, dpr);
   const hz = r.hz, N = hz.length, n = Math.max(8, Math.round(w / 1.5));
   let sa = r.sa || r.saFound || r.saMix;
-  if (!sa) { const v = Array.from(hz).filter(x => x > 0).sort((a, b) => a - b); sa = v[v.length >> 1] || 220; }
-  const pts = [];
-  for (let i = 0; i < n; i++) {
-    const v = []; for (let j = Math.floor(i * N / n), e = Math.floor((i + 1) * N / n); j < e; j++) if (hz[j] > 0) v.push(hz[j]);
-    if (v.length < 3) { pts.push(null); continue; }
-    v.sort((a, b) => a - b);
-    pts.push(1200 * Math.log2(v[v.length >> 1] / sa));
+  // the line is worked out once per recording, width and Sa, and kept: the list redraws often
+  const key = `${r.id}|${n}|${sa}|${N}`, kept = (RL.pts ??= new Map()).get(key);
+  const pts = kept || [];
+  if (!kept) {
+    if (!sa) { const v = Array.from(hz).filter(x => x > 0).sort((a, b) => a - b); sa = v[v.length >> 1] || 220; }
+    for (let i = 0; i < n; i++) {
+      const v = []; for (let j = Math.floor(i * N / n), e = Math.floor((i + 1) * N / n); j < e; j++) if (hz[j] > 0) v.push(hz[j]);
+      if (v.length < 3) { pts.push(null); continue; }
+      v.sort((a, b) => a - b);
+      pts.push(1200 * Math.log2(v[v.length >> 1] / sa));
+    }
+    RL.pts.set(key, pts);
   }
   const lo = -600, hi = 1600, y = ct => 3 + (h - 6) * (1 - (Math.max(lo, Math.min(hi, ct)) - lo) / (hi - lo)), x = i => (i + 0.5) * w / n;
   const ember = RL.spark ??= getComputedStyle(document.documentElement).getPropertyValue('--spark').trim() || '#2F3B73';
@@ -11532,12 +11627,13 @@ function recLibOpen(fromHash = false) {
   if (!$('raagsheet').hidden) raagsClose();
   sheet.hidden = false; document.body.style.overflow = 'hidden';
   document.body.classList.add('rl-page');
-  rlNavH();
   UI.kind?.set('recordings');
   $('picker').hidden = $('libPick').hidden = $('kindPick').hidden = true;
+  rlNavH(); // after the piece menus hide: the nav is a row shorter on a phone
   if (!fromHash && location.hash !== '#recordings') history.pushState({ recLib: 1 }, '', '#recordings');
   recHelper().then(h => { RL.helper = h; renderRecSheet(); });
-  renderRecSheet(); renderRecSync();
+  const drawn = renderRecSheet(); renderRecSync();
+  return drawn; // the section's fade waits for its list
 }
 function recLibClose(goTo = null) {
   const sheet = $('recsheet');
@@ -11654,7 +11750,194 @@ function initRecSheet() {
   // the nav's height, kept current for Recordings and Rāgs alike (it wraps on a phone, and an iPad turns): measured
   // only on opening, a page left open through a resize sat too low with the piece showing above it
   if (typeof ResizeObserver === 'function') new ResizeObserver(rlNavH).observe($('nav'));
-  addEventListener('resize', () => { rlNavH(); if (!sheet.hidden) sheet.querySelectorAll('.rl-spark').forEach(cv => { const r = RL.all.find(x => x.id === cv.dataset.id); if (r) rlSpark(cv, r, false); }); });
+  addEventListener('resize', () => { rlNavH(); if (sheet.hidden) return; const cvs = [...sheet.querySelectorAll('.rl-spark')], sizes = cvs.map(cv => [cv.clientWidth, cv.clientHeight]); cvs.forEach((cv, i) => { const r = RL.all.find(x => x.id === cv.dataset.id); if (r) rlSpark(cv, r, false, sizes[i]); }); });
+}
+/* ------------------------------------------------------------------ *
+ *  Jump to (⌘K, Ctrl K or /): one box that finds any piece, rāg, recording or page and opens it.
+ *  Typing folds case and diacritics ("bhupali" finds Bhūpālī); every word typed must match somewhere.
+ *  Empty, it offers what you had open lately and the app's own pages.
+ * ------------------------------------------------------------------ */
+
+/* ---- ranking: pure, tested (tests/jump.test.cjs) ---- */
+const jumpFold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// how well one item fits the words typed: 0 is no match. The name counts most (its start, then a word's start),
+// then its rāg (a piece's, a recording's), then anything else it carries (tāl, source, a bandish's words)
+function jumpScore(item, words) {
+  if (!words.length) return 1;
+  const t = item.ft ??= jumpFold(item.title), u = item.fu ??= jumpFold(item.sub || ''), h = item.fh ??= jumpFold(`${item.hay || ''} ${item.meta || ''}`); // what a row shows can be searched
+  let s = 0;
+  for (const w of words) {
+    if (t.startsWith(w)) s += 4;
+    else if (new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(t)) s += 3;
+    else if (t.includes(w)) s += 2;
+    else if (u.includes(w)) s += 1;
+    else if (h.includes(w)) s += 0.5;
+    else return 0;
+  }
+  if (t === words.join(' ')) s += 3; // the whole name typed
+  return s + (item.boost || 0);
+}
+// the best matches first; equal ones keep their order (pages, rāgs, pieces, recordings)
+function jumpRank(items, q, max = 40) {
+  const words = jumpFold(q).split(/\s+/).filter(Boolean);
+  return items.map((it, i) => ({ it, i, s: jumpScore(it, words) })).filter(x => x.s > 0)
+    .sort((a, b) => b.s - a.s || a.i - b.i).slice(0, max).map(x => x.it);
+}
+/* ---- end jump ranking ---- */
+
+const JK = { items: [], recs: [], shown: [], at: 0, back: null, mode: '' };
+const jkEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const jkMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+
+// the app's own pages, then rāgs, then pieces: the order equal matches keep
+function jkPlaces() {
+  return [
+    { kind: 'Page', title: 'Home', hay: 'start today', to: '#home' },
+    { kind: 'Page', title: 'Practice plan', hay: 'riyaz today week plan', run: () => $('riyazBtn').click() },
+    { kind: 'Page', title: 'Sing freely', hay: 'tanpura drone alap record sa', to: '#sing' },
+    { kind: 'Page', title: 'Progress', hay: 'minutes week stats', to: '#progress' },
+    { kind: 'Page', title: 'Rāgs', hay: 'raags list all', to: '#raags' },
+    { kind: 'Page', title: 'Recordings', hay: 'recordings list all', to: '#recordings' },
+    { kind: 'Page', title: 'How to learn', hay: 'learn principles class', to: '#how-to-learn' },
+    { kind: 'Page', title: 'How to use Sangeet Diary', hay: 'help guide', to: '#how-to-use' },
+  ];
+}
+function jkBuild() {
+  // a rāg's thāt and time, cut to their first words ("Bhairav (often described as…)" is Bhairav)
+  const info = (r, k) => ((r.info || []).find(([key]) => fold(key).startsWith(k))?.[1] || '').split(/ \(| — |; /)[0];
+  const raags = RAAGS.map(r => ({
+    kind: r.kind === 'thaat' ? 'Thāt' : 'Rāg', title: r.name, meta: [r.dev, info(r, 'that'), info(r, 'time')].filter(Boolean).join(' · '),
+    hay: `${r.dev} ${info(r, 'that')} ${info(r, 'time')}`, to: `#raags/${r.id}`,
+  }));
+  const kindName = { alankar: 'Alankar', bandish: 'Bandish', bhajan: 'Bhajan', lesson: 'Lesson' };
+  const pieces = BANDISHES.filter(b => SHOW_LESSONS || b.kind !== 'lesson').map(b => ({
+    kind: kindName[b.kind] || 'Piece', id: b.id, title: homeName(b),
+    meta: [b.kind === 'alankar' || b.kind === 'bhajan' ? '' : `Rāg ${b.raagName}`, b.taal === 'free' ? '' : TAALS[b.taal || 'tintal']?.name, pieceSource(b)].filter(Boolean).join(' · '),
+    sub: b.raagName, hay: [b.pick, b.form, b.short, pieceSource(b), ...(b.poem || []).map(p => p.r)].join(' '), to: '#' + b.id,
+    boost: starred().includes(b.id) ? 0.4 : (PREFS.recent || []).includes(b.id) ? 0.2 : 0,
+  }));
+  JK.items = [...jkPlaces(), ...raags, ...pieces];
+}
+// recordings are read when the box opens (they change as you record)
+async function jkRecs() {
+  let all = [];
+  try { all = await recAllShown(); } catch {}
+  JK.recs = all.map(rlInfo).sort((a, b) => b.when - a.when).map(x => ({
+    kind: 'Recording', title: x.name, rec: x.r.id,
+    meta: [x.raag, x.when.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })].filter(Boolean).join(' · '),
+    sub: x.raag, hay: [x.b && recPieceName(x.b), x.singer && recSingerName(x.singer), ...x.tags].join(' '),
+  }));
+}
+
+function jkRow(it, i) {
+  return `<div class="jk-row" role="option" id="jk-${i}" data-i="${i}" aria-selected="${i === JK.at}">
+    <span class="jk-t"><span class="jk-n">${it.id && starred().includes(it.id) ? '<span class="jk-star" aria-label="Practicing daily">★</span>' : ''}${jkEsc(it.title)}</span>${it.meta ? `<span class="jk-m">${jkEsc(it.meta)}</span>` : ''}</span><span class="jk-k">${it.kind}</span></div>`;
+}
+function jkRender() {
+  const q = $('jkInput').value.trim(), list = $('jkList');
+  let html = '';
+  if (q) {
+    JK.shown = jumpRank([...JK.items, ...JK.recs], q);
+    html = JK.shown.map(jkRow).join('') || `<p class="jk-empty">Nothing called “${jkEsc(q)}”. Try a rāg, a line of a bandish or a tāl.</p>`;
+  } else {
+    // empty: your daily pieces, what you had open lately, then the pages (from ★, the daily pieces alone)
+    const byId = id => JK.items.find(it => it.id === id);
+    const daily = dailyStars().map(byId).filter(Boolean);
+    const recent = JK.mode === 'daily' ? [] : [...new Set([...(PREFS.recent || []), PREFS.last].filter(Boolean))].filter(id => !daily.some(d => d.id === id)).map(byId).filter(Boolean).slice(0, 5);
+    const places = JK.mode === 'daily' ? [] : JK.items.filter(it => it.kind === 'Page');
+    JK.shown = [...daily, ...recent, ...places];
+    let n = 0; const group = (h, list) => list.length ? `<div class="jk-h" role="presentation">${h}</div>${list.map(it => jkRow(it, n++)).join('')}` : '';
+    const how = `Tap ☆ by a bandish or bhajan's name to practice it daily: it joins every day's plan (${STAR_MAX} at most).`;
+    html = (daily.length || JK.mode === 'daily' ? `<div class="jk-h" role="presentation">Practicing daily</div>${daily.map(it => jkRow(it, n++)).join('')}` : '')
+      + (JK.mode === 'daily' ? `<p class="jk-note">${daily.length ? `In every day's plan. ☆ on a piece changes them (${STAR_MAX} at most).` : how}</p>` : '')
+      + group('Recent', recent) + group('Go to', places);
+  }
+  JK.at = Math.min(JK.at, Math.max(0, JK.shown.length - 1));
+  list.innerHTML = `<span class="jk-ind" aria-hidden="true"></span>${html}`;
+  jkMark(false);
+}
+// the highlight slides to the chosen row; the list scrolls to keep it in view
+function jkMark(animate = true) {
+  const list = $('jkList'), ind = list.querySelector('.jk-ind'), row = list.querySelector(`[data-i="${JK.at}"]`);
+  list.querySelectorAll('.jk-row').forEach(r => r.setAttribute('aria-selected', r === row));
+  $('jkInput').setAttribute('aria-activedescendant', row ? row.id : '');
+  if (!row) { ind.style.opacity = 0; return; }
+  ind.classList.toggle('still', !animate);
+  ind.style.opacity = 1;
+  ind.style.transform = `translateY(${row.offsetTop}px)`;
+  ind.style.height = `${row.offsetHeight}px`;
+  const top = row.offsetTop, bot = top + row.offsetHeight;
+  if (top < list.scrollTop + 6) list.scrollTop = top - 6;
+  else if (bot > list.scrollTop + list.clientHeight - 6) list.scrollTop = bot - list.clientHeight + 6;
+}
+
+function jumpOpen(mode = '') {
+  const sheet = $('jump');
+  if (!sheet.hidden && JK.mode === mode) return $('jkInput').select();
+  JK.mode = mode;
+  if (!sheet.hidden) { JK.at = 0; $('jkInput').value = ''; return jkRender(); }
+  JK.back = document.activeElement;
+  jkBuild();
+  JK.at = 0;
+  $('jkInput').value = '';
+  sheet.hidden = false;
+  jkRender();
+  $('jkInput').focus();
+  jkRecs().then(() => { if (!sheet.hidden && $('jkInput').value.trim()) jkRender(); });
+}
+function jumpClose(refocus = true) {
+  const sheet = $('jump');
+  if (sheet.hidden) return;
+  sheet.hidden = true;
+  if (refocus && JK.back?.isConnected) JK.back.focus?.({ preventScroll: true });
+}
+function jumpGo(it) {
+  if (!it) return;
+  jumpClose(false);
+  // whatever covers the page steps aside first: Perform, a recording's graph
+  if (!$('perform').hidden) closePerform();
+  if (it.rec) return recOpen(it.rec);
+  if (!$('recv').hidden) recClose();
+  if (it.run) return it.run();
+  if (location.hash === it.to) { window.scrollTo(0, 0); return; }
+  // from a piece, Rāgs or Recordings, a piece, a rāg or Recordings comes in with the sections' fade; from the
+  // pages that close on an address change (Sing freely, Progress, How to…) the address does it, as before
+  const h = location.hash, inSection = h.startsWith('#raags') || h === '#recordings' || BANDISHES.some(b => '#' + b.id === h);
+  if (inSection && it.id) return UI.goPiece(it.id);
+  if (inSection && it.to.startsWith('#raags')) return UI.goRaags(it.to.split('/')[1] || null);
+  if (inSection && it.to === '#recordings') return UI.goRecs();
+  location.hash = it.to;
+  window.scrollTo(0, 0);
+}
+
+function initJump() {
+  const sheet = $('jump'), input = $('jkInput'), list = $('jkList');
+  $('jumpKey').textContent = jkMac() ? '⌘K' : 'Ctrl K';
+  $('jumpBtn').title = `Jump to a piece, rāg or recording (${jkMac() ? '⌘K' : 'Ctrl+K'} or /)`;
+  $('jumpBtn').addEventListener('click', () => jumpOpen());
+  // ★: your daily pieces in one tap; lit while there are any
+  const stars = () => $('starBtn').classList.toggle('on', dailyStars().length > 0);
+  UI.starsChanged = stars; stars();
+  $('starBtn').addEventListener('click', () => jumpOpen('daily'));
+  input.addEventListener('input', () => { JK.at = 0; JK.mode = ''; jkRender(); list.scrollTop = 0; });
+  // its keys are its own: Perform's arrows and the page's Space don't see them
+  sheet.addEventListener('keydown', e => {
+    e.stopPropagation();
+    const n = JK.shown.length;
+    if (e.key === 'Escape') { e.preventDefault(); jumpClose(); }
+    else if (e.key === 'ArrowDown' && n) { e.preventDefault(); JK.at = (JK.at + 1) % n; jkMark(); }
+    else if (e.key === 'ArrowUp' && n) { e.preventDefault(); JK.at = (JK.at - 1 + n) % n; jkMark(); }
+    else if (e.key === 'Enter') { e.preventDefault(); jumpGo(JK.shown[JK.at]); }
+    else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); jumpClose(); }
+  });
+  list.addEventListener('pointermove', e => { const r = e.target.closest('.jk-row'); if (r && +r.dataset.i !== JK.at) { JK.at = +r.dataset.i; jkMark(); } });
+  list.addEventListener('click', e => { const r = e.target.closest('.jk-row'); if (r) jumpGo(JK.shown[+r.dataset.i]); });
+  sheet.addEventListener('pointerdown', e => { if (e.target === sheet) jumpClose(); });
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); return sheet.hidden ? jumpOpen() : jumpClose(); }
+    // "/" opens it too, unless you're typing somewhere
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest?.('input, textarea, select, [contenteditable]')) { e.preventDefault(); jumpOpen(); }
+  });
 }
 /* ------------------------------------------------------------------ *
  *  Sync through iCloud Drive: one file, sangeet-diary-sync.sdrec, kept in iCloud Drive and shared by your
@@ -12488,7 +12771,7 @@ function renderHome(enter = true) {
 // the recordings part, filled in once they're read from the device
 async function homeRecordings() {
   let all = [];
-  try { if (typeof indexedDB !== 'undefined') all = await recTx('readonly', st => st.getAll()); } catch {}
+  try { if (typeof indexedDB !== 'undefined') all = [...await recAllShown()]; } catch {} // a copy: it's sorted below
   if (!homeOn()) return;
   const n = $('homeRecN'); if (n) n.textContent = all.length;
   if (!all.length) return;
@@ -12626,7 +12909,8 @@ function initControls() {
     const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!document.startViewTransition || still || document.hidden || document.body.classList.contains('home') || !$('perform').hidden) return fn();
     // the switch runs once: in the transition, or straight away if no frame comes to take it (a page in the background)
-    let done = false; const run = () => { if (!done) { done = true; fn(); } };
+    // a switch that draws later (Rāgs, Recordings) returns its promise: the fade waits for it, so the new page comes in whole
+    let done = false; const run = () => { if (!done) { done = true; return fn(); } };
     const vt = document.startViewTransition(run);
     for (const pr of [vt.ready, vt.finished, vt.updateCallbackDone]) pr?.catch?.(() => {}); // a skipped one rejects: that's fine
     setTimeout(() => { if (!done) { vt.skipTransition?.(); run(); } }, 400);
@@ -12636,10 +12920,10 @@ function initControls() {
   /* four sections: Alankars (the warm-ups, a menu of them), Rāgs, Compositions (bandishes and bhajans, and lessons
    * where shown: which kind is a small menu beside the piece) and Recordings; Home is the logo, Practice its button */
   const kinds = [{ value: 'lesson', label: 'Lessons' }, { value: 'alankar', label: 'Alankars' }, { value: 'bandish', label: 'Bandishes' }, { value: 'bhajan', label: 'Bhajans' }].filter(k => BANDISHES.some(b => b.kind === k.value) && (SHOW_LESSONS || k.value !== 'lesson'));
-  // to a piece: from Rāgs or Recordings the sheet closes first; otherwise the page cross-fades
+  // to a piece: the page cross-fades (from Rāgs or Recordings, their page closes inside the fade)
   const goPiece = id => {
-    if (!$('raagsheet').hidden) { raagsClose(); location.hash = id; selectBandish(id); window.scrollTo(0, 0); return; }
-    if (!$('recsheet').hidden) { recLibClose(id); selectBandish(id); window.scrollTo(0, 0); return; }
+    if (!$('raagsheet').hidden) return switchTo(() => { raagsClose(); location.hash = id; selectBandish(id); window.scrollTo(0, 0); });
+    if (!$('recsheet').hidden) return switchTo(() => { recLibClose(id); selectBandish(id); window.scrollTo(0, 0); });
     if (document.body.classList.contains('home')) { location.hash = id; return; }
     switchTo(() => { selectBandish(id); window.scrollTo(0, 0); });
   };
@@ -12648,12 +12932,17 @@ function initControls() {
   let lastComp = null; // the composition open last, whatever its kind
   const kindMenu = Menu($('kindPick'), compKinds, compKinds.some(k => k.value === first.kind) ? first.kind : 'bandish', k => goPiece(firstOf(k)));
   UI.kind = Segmented($('kind'), [{ value: 'alankars', label: 'Alankars' }, { value: 'raags', label: 'Rāgs' }, { value: 'compositions', label: 'Compositions' }, { value: 'recordings', label: 'Recordings' }], first.kind === 'alankar' ? 'alankars' : 'compositions', k => {
-    if (k === 'raags') return raagsOpen();
-    if (k === 'recordings') { raagsClose(); return recLibOpen(); }
+    // every section comes in the same way: the page cross-fades, the bar stays
+    if (k === 'raags') return switchTo(() => raagsOpen());
+    if (k === 'recordings') return switchTo(() => { raagsClose(); return recLibOpen(); });
     goPiece(k === 'alankars' ? firstOf('alankar') : lastComp || firstOf('bandish'));
   });
   // Home's library cards: a kind of piece opens the one of it you had last
   UI.goKind = k => (k === 'recordings' ? recLibOpen() : goPiece(firstOf(k)));
+  // the same ways in, for Jump to: a piece, a rāg's page, Recordings, each with the section's fade
+  UI.goPiece = goPiece;
+  UI.goRaags = id => switchTo(() => raagsOpen(id));
+  UI.goRecs = () => switchTo(() => { raagsClose(); return recLibOpen(); });
   // alankars pick from a short menu; bandishes open the library (grouped by rāg, with search)
   UI.setKind = b => {
     lastOfKind[b.kind] = b.id;
@@ -12666,7 +12955,8 @@ function initControls() {
     const lib = b.kind === 'bandish';
     $('picker').hidden = lib;
     $('libPick').hidden = !lib;
-    if (lib) $('libPick').querySelector('.val').textContent = pickLabel(b);
+    // the piece's name first (what you look for), its rāg after it in grey: cut short, the name still shows
+    if (lib) { const v = $('libPick').querySelector('.val'); v.innerHTML = `<b>${homeEsc(b.pick.split(' · ')[1])}</b><span class="vr">${homeEsc(b.raagName)}</span>`; $('libPick').querySelector('.trigger').title = `${b.pick.split(' · ')[1]} · Rāg ${b.raagName}`; }
     else UI.picker.setOptions(ofKind(b.kind), b.id);
   };
   initLibrary();
@@ -12677,6 +12967,7 @@ function initControls() {
   initRecs();
   initHome();
   initMidi();
+  initJump();
   // links between lessons, pieces and rāg pages are plain #id links
   // and #home is the home page (0898-home.js), where the app opens
   window.addEventListener('hashchange', homeRoute);
@@ -12943,10 +13234,11 @@ const starred = () => PREFS.starred || [];
 const dailyStars = () => starred().filter(id => BANDISHES.some(b => b.id === id)).slice(-STAR_MAX);
 function toggleStar(id) {
   const s = starred();
-  if (s.includes(id)) return savePref('starred', s.filter(x => x !== id));
+  if (s.includes(id)) { savePref('starred', s.filter(x => x !== id)); return UI.starsChanged?.(); }
   const kept = s.filter(x => BANDISHES.some(b => b.id === x)), next = [...kept, id].slice(-STAR_MAX), out = kept.filter(x => !next.includes(x));
   savePref('starred', next);
   const nm = x => `<b>${BANDISHES.find(b => b.id === x)?.pick.split(' · ')[1] || x}</b>`;
+  UI.starsChanged?.();
   if (out.length) starNote(`Practicing daily: ${next.map(nm).join(' and ')}. ${out.map(nm).join(', ')} goes back to revising.`);
 }
 function starNote(html) {
