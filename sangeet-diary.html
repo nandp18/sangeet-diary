@@ -1768,6 +1768,12 @@
   /* recent recordings and the library */
   .hsec { padding-top: 8px; }
   .hsec[hidden] { display: none; }
+  /* Last class: the latest class's note, plain, between hairlines */
+  .hclass { padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .hcl-n { margin: 8px 0 0; max-width: 680px; font-size: 17px; line-height: 1.55; color: var(--ink); }
+  .hcl-n b { font-weight: 600; }
+  .hcl-go { display: inline-block; margin-top: 10px; font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: underline; text-decoration-color: rgb(38 37 35 / 0.28); text-underline-offset: 3px; }
+  .hcl-go:hover { text-decoration-color: currentColor; }
   .hsh { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
   .hsh h2 { font-family: var(--display); font-weight: 600; font-size: 22px; letter-spacing: -0.025em; margin: 0; }
   .hsh-a { display: flex; gap: 16px; }
@@ -9060,6 +9066,73 @@ async function heroOpenPassage(rid, s) {
   rvShow(p); rvSetLoop(p);
   const au = $('rvAudio'); au.currentTime = REC.V.loop[0]; au.play();
 }
+/* ------------------------------------------------------------------
+ *  The mic: one way in for Sing over a recording (0893), Sing freely (08937) and Sing along in Perform (08939).
+ *  Asking for it, the analyser and the pitch read from it, your voice kept at 24 kHz, the delay from the app
+ *  making a sound to you hearing it (your Sync setting included), and the screen kept on while it's open.
+ *  Each mode keeps its own line, words and take; only how it hears is here.
+ * ------------------------------------------------------------------ */
+/* ---- pure, tested (tests/mic.test.cjs) ---- */
+// from the app making a sound to you hearing it, in seconds: what the browser reports (Safari reports no output
+// delay, so Bluetooth headphones need Sync), plus your Sync setting in ms
+const heardDelayOf = (outputLat, baseLat, syncMs) => {
+  const l = (outputLat || 0) + (baseLat || 0);
+  return (l > 0 && l < 1 ? l : 0) + (+syncMs || 0) / 1000;
+};
+/* ---- end mic pure ---- */
+const heardDelay = c => heardDelayOf(c?.outputLatency, c?.baseLatency, PREFS.rvSync);
+
+// echo cancellation on (the speakers' sound kept out where it can be), nothing else that changes the voice
+const micAsk = () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+
+// the stream into an analyser: m = { src, an, buf, f, x }
+function micListen(c, stream) {
+  const src = c.createMediaStreamSource(stream), an = c.createAnalyser();
+  an.fftSize = c.sampleRate > 30000 ? 4096 : 2048;
+  src.connect(an);
+  return { src, an, buf: new Float32Array(an.fftSize), f: Math.max(1, Math.round(c.sampleRate / 11025)), x: null };
+}
+// the pitch now, in Hz (0 or NaN when there's none): the window brought down to about 11 kHz, then YIN.
+// m.x keeps that window, for a loudness check
+function micPitch(m, c) {
+  m.an.getFloatTimeDomainData(m.buf);
+  const f = m.f, n = Math.floor(m.buf.length / f), x = m.x ??= new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < f; k++) s += m.buf[i * f + k]; x[i] = s / f; }
+  return singYin(x, c.sampleRate / f);
+}
+// your voice as it comes: 24 kHz in blocks, each given to onBlock(out, x). { proc, sink, tap } to disconnect
+function micKeep(c, src, onBlock) {
+  if (!c.createScriptProcessor) return null;
+  const proc = c.createScriptProcessor(4096, 1, 1), sink = c.createGain(), tap = takeTap(c, src), down = takeDown(c.sampleRate);
+  sink.gain.value = 0;
+  tap.connect(proc); proc.connect(sink); sink.connect(c.destination);
+  proc.onaudioprocess = e => { const x = e.inputBuffer.getChannelData(0); onBlock(down(x), x); };
+  return { proc, sink, tap };
+}
+function micUnkeep(k) {
+  if (!k) return;
+  k.proc.onaudioprocess = null;
+  try { k.tap.disconnect(); k.proc.disconnect(); k.sink.disconnect(); } catch {}
+}
+
+// while a mic is open the screen stays on (an iPad dimmed mid-take), and a take ends, kept, when the page has been
+// hidden for 3 s (a moment's hide, such as a glance at the app switcher, doesn't end it)
+const MIC = { open: new Map(), wake: null, hid: 0 };
+async function micWake() {
+  if (MIC.wake && !MIC.wake.released) return;
+  try { MIC.wake = await navigator.wakeLock?.request('screen'); } catch {}
+  if (!MIC.open.size) { MIC.wake?.release?.().catch(() => {}); MIC.wake = null; } // closed while asking
+}
+function micOn(name, stop) { MIC.open.set(name, stop); micWake(); }
+function micOff(name) {
+  MIC.open.delete(name);
+  if (!MIC.open.size && MIC.wake) { MIC.wake.release?.().catch(() => {}); MIC.wake = null; }
+}
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => {
+  clearTimeout(MIC.hid);
+  if (document.visibilityState === 'hidden') MIC.hid = setTimeout(() => { for (const stop of [...MIC.open.values()]) stop(); }, 3000);
+  else if (MIC.open.size) micWake(); // the screen lock goes when the page hides; taken again on coming back
+});
 /* ------------------------------------------------------------------ *
  *  Sing over it: the mic follows your voice while the recording plays and draws your pitch on the graph, over
  *  your teacher's line, in your own colour (rose: --st-me, no svara's). Each phrase you sing gets a match: how much of it you sang within
@@ -9111,12 +9184,9 @@ function singTick() {
   const au = $('rvAudio'), A = REC.A;
   if (!SING.on || !A || au.paused) return;
   if (A !== SING.A) { SING.A = A; SING.line = new Float32Array(A.contour.length).fill(NaN); SING.ks = new Map(); SING.lastI = -1; } // Sa changed: the line starts again
-  SING.an.getFloatTimeDomainData(SING.buf);
-  const f = SING.f, n = Math.floor(SING.buf.length / f), x = SING.x ??= new Float32Array(n);
-  for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < f; k++) s += SING.buf[i * f + k]; x[i] = s / f; }
-  const sr = SING.ctx.sampleRate / f, hz = singYin(x, sr);
+  const hz = micPitch(SING.m, SING.ctx);
   // what you sing now answers what you heard: the playhead as heard, less half the mic's window
-  const t = au.currentTime - rvLag() - SING.buf.length / SING.ctx.sampleRate / 2, i = Math.round(t / A.hop);
+  const t = au.currentTime - rvLag() - SING.m.buf.length / SING.ctx.sampleRate / 2, i = Math.round(t / A.hop);
   if (i < 0 || i >= SING.line.length) return;
   let c = NaN;
   if (hz > 60 && hz < 1100) {
@@ -9175,7 +9245,7 @@ async function singStart() {
   el.hidden = false; el.innerHTML = 'Asking for the mic… allow it, then sing';
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+    stream = await micAsk();
   } catch (e) {
     if (SING.asking) { singCancel(); el.hidden = false; el.innerHTML = 'The mic isn’t available here. Allow it for this page in the browser, then try again.'; }
     return;
@@ -9183,16 +9253,15 @@ async function singStart() {
   if (!SING.asking || SING.ctx !== c) { stream.getTracks().forEach(t => t.stop()); return; }
   SING.asking = false; SING.stream = stream;
   if (c.state !== 'running') await c.resume().catch(() => {});
-  SING.an = SING.ctx.createAnalyser(); SING.an.fftSize = SING.ctx.sampleRate > 30000 ? 4096 : 2048;
-  const src = SING.ctx.createMediaStreamSource(SING.stream); src.connect(SING.an);
+  const m = SING.m = micListen(c, stream), src = m.src;
   voxStart(src, A); // your voice too, laid on the recording's timeline, to play back (08935)
-  SING.buf = new Float32Array(SING.an.fftSize); SING.f = Math.max(1, Math.round(SING.ctx.sampleRate / 11025)); SING.x = null;
   // each take starts a fresh line, so a take scores only what was sung in it (the octave found so far is kept)
   if (SING.A !== A) SING.ks = new Map();
   SING.A = A; SING.line = new Float32Array(A.contour.length).fill(NaN);
   SING.lastI = -1; SING.lastC = NaN; SING.on = true; SING.live = '';
   SING.at = new Date().toISOString();
   SING.timer = setInterval(singTick, 12);
+  micOn('sing', singStop);
   singButton();
   el.innerHTML = singFirst() ? 'Use headphones, so the mic hears only you. Play, and sing along' : 'Listening… play, and sing along';
   const au = $('rvAudio'); if (au.paused) $('rvPlay').click();
@@ -9218,7 +9287,8 @@ async function singStop() {
   SING.on = false; clearInterval(SING.timer);
   const vox = await voxEnd();
   SING.stream?.getTracks().forEach(t => t.stop()); SING.ctx?.close().catch(() => {});
-  SING.stream = SING.ctx = SING.an = null;
+  SING.stream = SING.ctx = SING.m = null;
+  micOff('sing');
   singButton();
   const A = SING.A, r = REC.cur, el = $('rvMe');
   if (!A || !r || A !== REC.A) return;
@@ -9234,11 +9304,13 @@ async function singStop() {
   try {
     if (vox) { // the line only where you sang, from l0
       const L = SING.line; let a = 0, b = L.length - 1; while (a < b && isNaN(L[a])) a++; while (b > a && isNaN(L[b])) b--;
-      await takePut({ id, rec: r.id, at: SING.at, sa: A.sa, hop: A.hop, l0: a, line: L.slice(a, b + 1), n, avg, ...vox });
+      const t = { id, rec: r.id, at: SING.at, sa: A.sa, hop: A.hop, l0: a, line: L.slice(a, b + 1), n, avg, ...vox };
+      await takePut(t);
     }
     for (const t of gone) if (t.id) await takeDrop(t.id);
     await recPut(r);
   } catch {}
+  sungAdd({ at: SING.at, line: SING.line, hop: A.hop }); // the day counts what you sang, kept as a voice or not
   if (el) el.innerHTML = `Kept: ${n} phrase${n > 1 ? 's' : ''}, ${avg}% on average${vox ? ` <button type="button" class="pbtn" data-take="${id}">▶ Listen back</button>` : ''}`;
   if (REC.cur === r && !$('recv').hidden) rvPractice();
 }
@@ -9596,7 +9668,7 @@ async function freeStart() {
   hint.innerHTML = 'Asking for the mic… allow it, then sing'; hint.hidden = false; hint.classList.remove('gone', 'in');
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+    stream = await micAsk();
   } catch {
     if (FREE.asking) { FREE.asking = false; c.close().catch(() => {}); FREE.ctx = null; freeButton(); hint.innerHTML = 'The mic isn’t available here. Allow it for this page in the browser, then try again.'; hint.hidden = false; }
     return;
@@ -9604,26 +9676,19 @@ async function freeStart() {
   if (!FREE.asking || FREE.ctx !== c) { stream.getTracks().forEach(t => t.stop()); return; } // called off meanwhile
   FREE.asking = false; FREE.stream = stream;
   if (c.state !== 'running') await c.resume().catch(() => {});
-  FREE.an = c.createAnalyser(); FREE.an.fftSize = c.sampleRate > 30000 ? 4096 : 2048;
-  const src = c.createMediaStreamSource(FREE.stream); src.connect(FREE.an);
-  FREE.buf = new Float32Array(FREE.an.fftSize); FREE.f = Math.max(1, Math.round(c.sampleRate / 11025)); FREE.x = null;
+  const m = FREE.m = micListen(c, stream), src = m.src;
   FREE.line = []; FREE.lastI = -1; FREE.lastC = NaN; FREE.held = null; FREE.t0 = c.currentTime; FREE.at = new Date().toISOString();
   FREE.loud = 0; FREE.quiet = false; FREE.yr = null;
   // your voice, as it comes: 24 kHz, in blocks (a0: where the first block starts on the line's clock; 08935)
   FREE.chunks = []; FREE.n = 0; FREE.a0 = NaN;
-  if (c.createScriptProcessor) {
-    const proc = FREE.proc = c.createScriptProcessor(4096, 1, 1), sink = FREE.sink = c.createGain(); sink.gain.value = 0;
-    takeTap(c, src).connect(proc); proc.connect(sink); sink.connect(c.destination);
-    const down = takeDown(c.sampleRate);
-    proc.onaudioprocess = e => {
-      if (!FREE.on) return;
-      const x = e.inputBuffer.getChannelData(0);
-      if (isNaN(FREE.a0)) FREE.a0 = Math.max(0, c.currentTime - FREE.t0 - x.length / c.sampleRate - (c.baseLatency || 0) - VOX_IN_LAT);
-      const out = down(x); FREE.chunks.push(out); FREE.n += out.length;
-    };
-  }
+  FREE.keep = micKeep(c, src, (out, x) => {
+    if (!FREE.on) return;
+    if (isNaN(FREE.a0)) FREE.a0 = Math.max(0, c.currentTime - FREE.t0 - x.length / c.sampleRate - (c.baseLatency || 0) - VOX_IN_LAT);
+    FREE.chunks.push(out); FREE.n += out.length;
+  });
   FREE.on = true; freeButton();
   FREE.timer = setInterval(freeTick, 10);
+  micOn('free', freeStop);
   hint.innerHTML = singFirst() ? 'Use headphones, so the mic hears only you. Sing a long Sa to begin; press Stop when you’re done' : 'Listening… sing a long Sa to begin; press Stop when you’re done'; hint.hidden = false;
   if (!FREE.drone && (PREFS.freeDrone ?? 'soft') !== 'off') droneStart();
   freeLoop();
@@ -9644,13 +9709,10 @@ function freeButton() {
 }
 function freeTick() {
   const c = FREE.ctx; if (!FREE.on || !c) return;
-  FREE.an.getFloatTimeDomainData(FREE.buf);
-  const f = FREE.f, n = Math.floor(FREE.buf.length / f), x = FREE.x ??= new Float32Array(n);
-  for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < f; k++) s += FREE.buf[i * f + k]; x[i] = s / f; }
-  const hz = singYin(x, c.sampleRate / f);
+  const hz = micPitch(FREE.m, c), x = FREE.m.x;
   let e = 0; for (let k = 0; k < x.length; k += 4) e = Math.max(e, Math.abs(x[k]));
   if (e > 0.003) FREE.loud = c.currentTime;
-  const t = c.currentTime - FREE.t0 - FREE.buf.length / c.sampleRate / 2, i = Math.round(t / FREE.hop);
+  const t = c.currentTime - FREE.t0 - FREE.m.buf.length / c.sampleRate / 2, i = Math.round(t / FREE.hop);
   if (i < 0 || i <= FREE.lastI) return;
   if (t > FREE_MAX) { freeStop(); return; }
   if (i % 25 === 0) freeButton();
@@ -9719,9 +9781,10 @@ async function freeStop() {
   if (FREE.asking) { freeCancel(); return; }
   if (!FREE.on) return;
   FREE.on = false; clearInterval(FREE.timer);
-  if (FREE.proc) { FREE.proc.onaudioprocess = null; try { FREE.proc.disconnect(); FREE.sink.disconnect(); } catch {} }
+  micUnkeep(FREE.keep);
   FREE.stream?.getTracks().forEach(t => t.stop()); FREE.ctx?.close().catch(() => {});
-  FREE.stream = FREE.ctx = FREE.an = FREE.proc = FREE.sink = null;
+  FREE.stream = FREE.ctx = FREE.m = FREE.keep = null;
+  micOff('free');
   freeButton();
   // what you just sang stays in view, ending where you stopped
   FREE.view = FREE.line.length * FREE.hop; freeDraw();
@@ -9739,6 +9802,7 @@ async function freeStop() {
   const t = { id: 'tk-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rec: 'free', kind: 'free', at: FREE.at, sa: freeSa(), raagId: r?.id || '',
     hop: FREE.hop, l0: 0, line: L, rate: TAKE_RATE, t0: FREE.a0 || 0, speed: 1, audio, sung: sung || FREE.n / TAKE_RATE, ...st };
   try { await takePut(t); } catch { el.innerHTML = 'Couldn’t keep this take (is the device full?)'; el.hidden = false; return; }
+  sungAdd(t);
   planFreeTake(t.sung); // today's plan: Sa and breath, then your own ālāp (09-controls.js)
   el.innerHTML = `Kept: ${rvFmt(FREE.n / TAKE_RATE).replace(/\.\d$/, '')}${st.held ? `, in tune ${st.tune}% of the time you held a note` : ''} <button type="button" class="pbtn" data-ftake="${t.id}">▶ Listen back</button>`;
   el.hidden = false; el.classList.remove('gone', 'in');
@@ -10168,30 +10232,23 @@ async function psingStart() {
   PSING.asking = true; psingButton(); psingTakeOff();
   psingSay('Asking for the mic… allow it, then sing along');
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } }); }
+  try { stream = await micAsk(); }
   catch { if (PSING.asking) { PSING.asking = false; psingButton(); psingSay('The mic isn’t available here. Allow it for this page in the browser, then try again.'); } return; }
   if (!PSING.asking) { stream.getTracks().forEach(t => t.stop()); return; }
   PSING.asking = false; PSING.stream = stream;
   if (ctx.state !== 'running') await ctx.resume().catch(() => {});
-  const c = ctx, src = PSING.src = c.createMediaStreamSource(stream);
-  PSING.an = c.createAnalyser(); PSING.an.fftSize = c.sampleRate > 30000 ? 4096 : 2048; src.connect(PSING.an);
-  PSING.buf = new Float32Array(PSING.an.fftSize); PSING.f = Math.max(1, Math.round(c.sampleRate / 11025)); PSING.x = null;
+  const c = ctx, m = PSING.m = micListen(c, stream), src = PSING.src = m.src;
   Object.assign(PSING, { line: [], lastI: -1, lastC: NaN, targets: [], next: 0, last: null, played: false, t0: c.currentTime,
     at: new Date().toISOString(), piece: B.id, sa: sa(), bpm: bpm(), chunks: [], n: 0, a0: NaN });
   // your voice, 24 kHz, to listen back to (a0: where it starts on the line's clock; 08935)
-  if (c.createScriptProcessor) {
-    const proc = PSING.proc = c.createScriptProcessor(4096, 1, 1), sink = PSING.sink = c.createGain(); sink.gain.value = 0;
-    const tap = PSING.tap = takeTap(c, src); tap.connect(proc); proc.connect(sink); sink.connect(c.destination);
-    const down = takeDown(c.sampleRate);
-    proc.onaudioprocess = e => {
-      if (!PSING.on) return;
-      const x = e.inputBuffer.getChannelData(0);
-      if (isNaN(PSING.a0)) PSING.a0 = Math.max(0, c.currentTime - PSING.t0 - x.length / c.sampleRate - (c.baseLatency || 0) - VOX_IN_LAT);
-      const out = down(x); PSING.chunks.push(out); PSING.n += out.length;
-    };
-  }
+  PSING.keep = micKeep(c, src, (out, x) => {
+    if (!PSING.on) return;
+    if (isNaN(PSING.a0)) PSING.a0 = Math.max(0, c.currentTime - PSING.t0 - x.length / c.sampleRate - (c.baseLatency || 0) - VOX_IN_LAT);
+    PSING.chunks.push(out); PSING.n += out.length;
+  });
   PSING.on = true; psingButton(); psingClear();
   PSING.timer = setInterval(psingTick, 12);
+  micOn('psing', () => psingFinish(true));
   psingSay(singFirst() ? 'Use headphones, so the mic hears only you. Sing along: each svara is marked as you go' : 'Listening… sing along: each svara is marked as you go');
   // not playing yet: count in and play from the line you're on (already playing: judged from here)
   if (session?.kind === 'perform') PSING.played = true;
@@ -10212,11 +10269,8 @@ function psingSay(html) { const el = $('pfSum'); if (!el) return; el.innerHTML =
 // every 12 ms: the pitch now, on the line (cents from your Sa); notes whose time has passed are judged
 function psingTick() {
   const c = ctx; if (!PSING.on || !c) return;
-  PSING.an.getFloatTimeDomainData(PSING.buf);
-  const f = PSING.f, n = Math.floor(PSING.buf.length / f), x = PSING.x ??= new Float32Array(n);
-  for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < f; k++) s += PSING.buf[i * f + k]; x[i] = s / f; }
-  const hz = singYin(x, c.sampleRate / f);
-  const t = c.currentTime - PSING.t0 - PSING.buf.length / c.sampleRate / 2 - (c.baseLatency || 0) - VOX_IN_LAT, i = Math.round(t / PSING.hop);
+  const hz = micPitch(PSING.m, c);
+  const t = c.currentTime - PSING.t0 - PSING.m.buf.length / c.sampleRate / 2 - (c.baseLatency || 0) - VOX_IN_LAT, i = Math.round(t / PSING.hop);
   if (i > PSING.lastI && i >= 0) {
     let cc = hz > 60 && hz < 1100 ? 1200 * Math.log2(hz / PSING.sa) : NaN;
     if (!isNaN(cc) && !isNaN(PSING.lastC) && Math.abs(Math.abs(cc - PSING.lastC) - 1200) < 150) cc += cc > PSING.lastC ? -1200 : 1200; // a moment's octave slip
@@ -10225,7 +10279,7 @@ function psingTick() {
     L[i] = cc; PSING.lastI = i; PSING.lastC = cc;
   }
   // a note is judged once its window (as you heard it, plus a little for singing late) is behind the voice
-  const out = (c.outputLatency || 0) + (c.baseLatency || 0), heard = PSING.lastI * PSING.hop;
+  const out = heardDelay(c), heard = PSING.lastI * PSING.hop; // as you heard it: the browser's delay and your Sync
   while (PSING.next < PSING.targets.length) {
     const T = PSING.targets[PSING.next], end = T.t - PSING.t0 + out + T.d + 0.1;
     if (end > heard) break;
@@ -10275,11 +10329,12 @@ async function psingFinish(early = false) {
   if (!PSING.on) return;
   PSING.on = false; clearInterval(PSING.timer);
   // stopped early: the notes already past are judged, the rest left
-  if (early) { const out = (ctx.outputLatency || 0) + (ctx.baseLatency || 0), heard = PSING.lastI * PSING.hop; for (const T of PSING.targets) if (!T.r && T.t - PSING.t0 + out + T.d <= heard) psingJudge(T, out); }
-  if (PSING.proc) { PSING.proc.onaudioprocess = null; try { PSING.proc.disconnect(); PSING.sink.disconnect(); } catch {} }
-  try { PSING.src?.disconnect(); PSING.tap?.disconnect(); } catch {}
+  if (early) { const out = heardDelay(ctx), heard = PSING.lastI * PSING.hop; for (const T of PSING.targets) if (!T.r && T.t - PSING.t0 + out + T.d <= heard) psingJudge(T, out); }
+  micUnkeep(PSING.keep);
+  try { PSING.src?.disconnect(); } catch {}
   PSING.stream?.getTracks().forEach(t => t.stop());
-  PSING.stream = PSING.an = PSING.proc = PSING.sink = PSING.src = PSING.tap = null;
+  PSING.stream = PSING.m = PSING.keep = PSING.src = null;
+  micOff('psing');
   psingButton();
   if (early && session) { stop(); pfPlayState(); }
   const S = psingSum(PSING.targets), b = BANDISHES.find(x => x.id === PSING.piece), name = b ? (b.pick.split(' · ')[1] || b.pick) : '';
@@ -10293,6 +10348,7 @@ async function psingFinish(early = false) {
     hop: PSING.hop, l0: 0, line: L, rate: TAKE_RATE, t0: PSING.a0 || 0, speed: 1, audio, sung: L.filter(v => v === v).length * PSING.hop,
     notes: PSING.targets.filter(x => x.r).map(x => [x.sv, x.o, x.r === 'miss' ? null : x.off, +x.d.toFixed(3), x.sd ?? null]), tune: S.tune, ok: S.ok, heard: S.heard, of: S.n };
   try { await takePut(t); } catch { psingSay('Couldn’t keep this take (is the device full?)'); return; }
+  sungAdd(t);
   const worst = S.worst.map(w => `${psingSvName(SV_SEMI[w.sv] + 12 * w.o)} ${[w.flat && `flat ${w.flat}×`, w.sharp && `sharp ${w.sharp}×`, w.other && `off ${w.other}×`].filter(Boolean).join(', ')}`).join(' · ');
   psingSay(`<span class="psum-t"><b>${name ? homeEsc(name) + ': ' : ''}${S.ok} of ${S.heard}</b> notes in tune (${S.tune}%)${S.heard < S.n ? ` · ${S.n - S.heard} not heard` : ''}${worst ? ` · ${worst}` : ''}</span><span class="psum-a"><button type="button" class="pbtn" data-pstake="${t.id}">▶ Listen back</button><button type="button" class="pbtn" data-psagain>Again</button></span>`);
 }
@@ -12624,11 +12680,23 @@ function initRecVideo() {
  *  - Today's riyāz (the plan from 09-controls' riyazPlan), ticked off in place, with Start: it opens the next
  *    item in Perform
  *  - Continue: the piece you had open last, beside Sing freely
+ *  - Last class: the latest class's note (its homework in bold) and its piece, when your lessons are here
  *  - one sentence after practice (what to fix next time), and the last one you wrote at the head of today's plan
  *  - How to learn, Your progress, recent recordings as small pitch lines, and the library: a card per kind
  *  The piece page stays built underneath (the one you had open last), so leaving Home is instant.
  * ------------------------------------------------------------------ */
 const HOME = { recs: null };
+/* ---- pure, tested (tests/home-class.test.cjs) ---- */
+// the latest class with a piece to practice (the one the plan's This week comes from), and its note with
+// "Homework:" made bold at the start of a line; null on the public site, which has no lessons
+function homeClass(pieces) {
+  const has = id => pieces.find(b => b.id === id)?.sections?.length;
+  const c = pieces.filter(b => b.kind === 'lesson' && b.date).sort((a, b) => b.date.localeCompare(a.date)).find(b => b.pieces?.some(has));
+  if (!c) return null;
+  const note = (c.poemNote || '').replace(/(^|<br>)\s*homework\s*:\s*/gi, '$1<b>Homework:</b> ');
+  return { lesson: c, piece: pieces.find(b => b.id === c.pieces.find(has)), note };
+}
+/* ---- end home pure ---- */
 const homeOn = () => document.body.classList.contains('home');
 function homeShow() {
   const el = $('home'); if (!el) return;
@@ -12708,13 +12776,13 @@ function renderHome(enter = true) {
   const today = dayKey(), names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   const mon = new Date(); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
   const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return dayKey(d); });
-  const dayN = week.filter(k => PREFS.done?.[k]?.length).length;
+  const dayN = week.filter(k => dayPracticed(k)).length;
   const nameOf = it => (it.go ? it.name : homeName(byId(it.id))), budget = planBudget();
   const last = byId(PREFS.last), lastWhen = last && PREFS.practised?.[last.id];
   const kinds = [['alankar', 'Alankars', 'warm-ups in any rāg'], ['bandish', 'Bandishes', `in ${new Set(BANDISHES.filter(b => b.kind === 'bandish').map(b => b.raagId)).size} rāgs`], ['bhajan', 'Bhajans', 'with their words']]
     .map(([k, label, sub]) => [k, label, sub, BANDISHES.filter(b => b.kind === k).length]).filter(x => x[3]);
   let i = 0; const at = () => `style="--i:${i++}"`;
-  const prev = noteLast(PREFS.notes, today), did = !!PREFS.done?.[today]?.length, mine = PREFS.notes?.[today] || '';
+  const prev = noteLast(PREFS.notes, today), did = dayPracticed(today), mine = PREFS.notes?.[today] || '';
   const prevDay = prev && (prev.ago === 1 ? 'yesterday' : new Date(prev.day + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
 
   el.classList.toggle('enter', enter);
@@ -12722,8 +12790,9 @@ function renderHome(enter = true) {
     <header class="hhead" ${at()}>
       <div><p class="hdate">${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p><h1 class="htitle">${hello}.</h1></div>
       <div class="hweek" aria-label="This week: ${dayN} of 7 days practiced">
-        <div class="hdays">${week.map((k, d) => `<span class="hday${PREFS.done?.[k]?.length ? ' on' : ''}${k === today ? ' today' : ''}${k > today ? ' future' : ''}" style="--d:${d}"><i></i>${names[d]}</span>`).join('')}</div>
-        <p class="hstreak">${s ? `<b>${s}-day streak</b>` : 'Start a streak today'} · ${dayN} of 7 days this week</p>
+        <div class="hdays">${week.map((k, d) => `<span class="hday${dayPracticed(k) ? ' on' : ''}${k === today ? ' today' : ''}${k > today ? ' future' : ''}" style="--d:${d}"><i></i>${names[d]}</span>`).join('')}</div>
+        <p class="hstreak">${s ? `<b>${s}-day streak</b>` : 'Start a streak today'} · ${dayN} of 7 days this week${
+          (v => (v ? ` · <span class="hsung">${v < 60 ? `${v} s` : `${Math.round(v / 60)} min`} sung today</span>` : ''))(Math.round(PREFS.sung?.[today] || 0))}</p>
       </div>
     </header>
 
@@ -12749,6 +12818,9 @@ function renderHome(enter = true) {
       <button type="button" class="hcard hfree press" data-hfree ${at()}><p class="hk">Sing freely</p><h3>Your Sa and a tanpura</h3><p class="hm">Sing, and see each svara you hold: in tune, steady, for how long</p>
         <svg class="hfree-line" viewBox="0 0 280 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34H280M0 20H280M0 6H280" class="g"/><path d="M4 34c18 0 22 0 34-1s10-13 22-13 30 1 46 0 12-14 26-14 34 1 52 0 10 13 24 14 30-1 68 0" class="v"/></svg><span class="hgo">Start →</span></button>
     </section>
+
+    ${(c => c ? `<section class="hsec hclass" ${at()}><p class="hk">Last class · ${new Date(c.lesson.date + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${
+      (n => n > 1 ? ` · ${n} days ago` : '')(daysAgo(c.lesson.date))}</p>${c.note ? `<p class="hcl-n">${c.note}</p>` : ''}<a class="hcl-go" href="#${c.piece.id}">Practice ${homeEsc(homeName(c.piece))} →</a></section>` : '')(homeClass(BANDISHES))}
 
     ${(() => { const k = learnToday(), p = PRIN_ALL[k]; return `<section class="hsec hlearn" ${at()}><div class="hsh"><h2>How to learn</h2><span class="hsh-a"><button type="button" class="linkbtn" data-hhowto>How to use</button><button type="button" class="linkbtn" data-hlearn>All ${PRIN_ALL.length}</button></span></div>
       <button type="button" class="hpg hlp press" data-hlearn="${k}"><p class="hk">Today’s principle · ${k + 1} of ${PRIN_ALL.length}</p><h3>${p.t}</h3><p class="hm">${p.b}</p>${learnFrom(p) ? `<p class="hlp-src">${learnFrom(p)}</p>` : ''}</button></section>`; })()}
@@ -12968,6 +13040,7 @@ function initControls() {
   initHome();
   initMidi();
   initJump();
+  sungBackfill();
   // links between lessons, pieces and rāg pages are plain #id links
   // and #home is the home page (0898-home.js), where the app opens
   window.addEventListener('hashchange', homeRoute);
@@ -13665,7 +13738,48 @@ function initPerform() {
  *  the pieces from lessons that haven't been practiced for longest. Ticks are kept per day (streak,
  *  two-week strip) and per piece (when it was last practiced), all on this device.
  * ------------------------------------------------------------------ */
+/* ---- the practiced day: pure, tested (tests/day.test.cjs) ----
+ * A day counts when a piece was practiced (ticked, or two minutes of playing) or a minute was sung: takes kept in
+ * Sing freely, Sing along (Perform) or Sing over a recording. PREFS.sung holds the seconds sung by day. */
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const SUNG_MIN = 60;
+// a take's seconds of singing: what it kept, else its line's heard frames
+function takeSecs(t) {
+  if (t?.sung != null) return t.sung;
+  let n = 0; for (const v of t?.line || []) if (typeof v === 'number' && v === v) n++;
+  return n * (t?.hop || 0);
+}
+// the seconds sung on each day, from the takes kept (once, for the days before PREFS.sung was kept)
+function sungByDay(takes) {
+  const o = {};
+  for (const t of takes || []) { if (!t?.at) continue; const k = dayKey(new Date(t.at)); o[k] = (o[k] || 0) + takeSecs(t); }
+  for (const k in o) o[k] = Math.round(o[k]);
+  return o;
+}
+const dayDone = (p, k) => !!(p?.done?.[k]?.length || (p?.sung?.[k] || 0) >= SUNG_MIN);
+function streakOf(p, now = new Date()) {
+  let n = 0;
+  const d = new Date(now);
+  if (!dayDone(p, dayKey(d))) d.setDate(d.getDate() - 1); // today not started yet doesn't break it
+  while (dayDone(p, dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+/* ---- end day ---- */
+// once: the days sung before minutes were kept, from the takes already there
+function sungBackfill() {
+  if (PREFS.sung || typeof takeAll !== 'function') return;
+  takeAll().then(ts => { if (PREFS.sung) return; savePref('sung', sungByDay(ts)); renderRiyazDot(); if (typeof homeOn === 'function' && homeOn()) renderHome(false); });
+}
+const dayPracticed = k => dayDone(PREFS, k);
+// a kept take adds its seconds to the day; a minute sung along to a piece in Perform practices that piece too
+function sungAdd(t) {
+  const k = dayKey(new Date(t.at || Date.now())), secs = takeSecs(t);
+  if (!(secs > 0)) return;
+  savePref('sung', { ...PREFS.sung, [k]: Math.round((PREFS.sung?.[k] || 0) + secs) });
+  if (t.piece && secs >= SUNG_MIN && k === dayKey() && !doneToday(t.piece)) { toggleDone(t.piece); if (t.piece === B.id) renderHeader(); }
+  renderRiyazDot();
+  if (typeof homeOn === 'function' && homeOn()) renderHome(false);
+}
 const ago = n => n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`;
 const daysAgo = k => Math.round((new Date(dayKey() + 'T12:00') - new Date(k + 'T12:00')) / 864e5);
 const doneToday = id => (PREFS.done?.[dayKey()] || []).includes(id);
@@ -13694,13 +13808,7 @@ function toggleDone(id) {
   savePref('practised', last);
   renderRiyazDot();
 }
-function streak() {
-  let n = 0;
-  const d = new Date();
-  if (!PREFS.done?.[dayKey(d)]?.length) d.setDate(d.getDate() - 1); // today not started yet doesn't break it
-  while (PREFS.done?.[dayKey(d)]?.length) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
+const streak = () => streakOf(PREFS);
 /* ---- the day's plan: pure, tested (tests/plan.test.cjs) ----
  * A day in the order a class teaches it: Sa and breath, a warm-up alankar in this week's rāg, the rāg's phrases,
  * this week's piece, your starred pieces, something of your own, and one old piece. planParts picks the day's
@@ -13809,11 +13917,11 @@ function renderWeek() {
   const waiting = [...new Set([...starred(), ...BANDISHES.filter(b => b.kind === 'lesson').flatMap(b => b.pieces || [])])]
     .map(byId).filter(b => b?.sections.length && (!last[b.id] || daysAgo(last[b.id]) >= 14))
     .sort((a, b) => starred().includes(b.id) - starred().includes(a.id) || (last[a.id] || '').localeCompare(last[b.id] || '')).slice(0, 5); // starred first
-  const dayN = days.filter(k => PREFS.done?.[k]?.length).length;
+  const dayN = days.filter(k => dayPracticed(k)).length;
   const trend = prev.length ? (week.length >= prev.length ? `up from ${prev.length} last week` : `${prev.length} last week`) : 'first week tracked';
   $('rzTitle').textContent = 'This week';
   $('rzWeek').innerHTML = `<div class="rzs"><b>${dayN} of 7 days</b> · ${week.length} item${week.length === 1 ? '' : 's'} practiced · ${trend}</div>
-    <div class="rzstrip wk">${days.map((k, i) => `<span class="rzday"><span class="rzd${PREFS.done?.[k]?.length ? ' on' : ''}${k === today ? ' today' : ''}${k > today ? ' future' : ''}"></span>${names[i]}</span>`).join('')}</div>`;
+    <div class="rzstrip wk">${days.map((k, i) => `<span class="rzday"><span class="rzd${dayPracticed(k) ? ' on' : ''}${k === today ? ' today' : ''}${k > today ? ' future' : ''}"></span>${names[i]}</span>`).join('')}</div>`;
   const row = (b, right, why) => `<div class="rzrow"><a class="rzgo" href="#${b.id}" data-go="${b.id}"><span class="rzn">${name(b)}</span><span class="rzw">${why}</span></a><span class="rzc">${right}</span></div>`;
   $('rzList').innerHTML = (done.length ? `<h3 class="rzh">Practiced</h3>${done.map(([b, n]) => row(b, `${n}×`, `${b.kind === 'alankar' ? 'Alankar' : b.raagName}${last[b.id] ? ` · last ${ago(daysAgo(last[b.id]))}` : ''}`)).join('')}`
       : '<p class="lhint">Nothing ticked yet this week — open Today and start with the warm-up.</p>')
@@ -13826,7 +13934,7 @@ function renderRiyaz() {
   const n = must.filter(it => doneToday(it.id)).length, s = streak();
   $('rzTitle').textContent = `Today’s practice · ${n}/${must.length} · ${planMins(items)} min`;
   const strip = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); const k = dayKey(d);
-    return `<span class="rzd${PREFS.done?.[k]?.length ? ' on' : ''}${i === 13 ? ' today' : ''}" title="${k}"></span>`; }).join('');
+    return `<span class="rzd${dayPracticed(k) ? ' on' : ''}${i === 13 ? ' today' : ''}" title="${k}"></span>`; }).join('');
   $('rzWeek').innerHTML = `<div class="rzs">${s ? `<b>${s}-day streak</b>` : 'Start a streak today'} · last 2 weeks</div><div class="rzstrip">${strip}</div>`;
   $('rzList').innerHTML = items.map(it => { const b = byId(it.id); if (!b && !it.go) return '';
     const name = it.go ? it.name : b.kind === 'lesson' ? b.pick.split(' · ').slice(1).join(' · ') : b.pick.split(' · ')[1];
