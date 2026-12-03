@@ -331,12 +331,33 @@
   /* the bottom row: Back / Next in the middle, and at the right the buttons that only change how the lines look */
   .perform .pnav { padding-bottom: max(12px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr auto 1fr; }
   .pnav-go { grid-column: 2; display: flex; gap: 8px; }
+  /* at the left, the one thing that changes the sound: the instrument, as quiet as A− and A+ */
+  .psound { grid-column: 1; justify-self: start; display: inline-flex; }
+  .perform .pinst .trigger { height: 40px; padding: 0 12px; border-radius: 999px; border: 0; background: transparent; color: rgb(var(--st-ink-rgb) / 0.7); font-size: 14px; font-weight: 500; gap: 4px; }
+  .perform .pinst .trigger:hover { background: rgb(var(--st-ink-rgb) / 0.06); }
+  .perform .pinst .chev { opacity: 0.6; }
+  /* its list on the stage's colours, so it's dark in a dark Perform */
+  .perform .pinst .pop { min-width: 160px; background: var(--st-tip); border-color: rgb(var(--st-ink-rgb) / 0.12); }
+  .perform .pinst .item { color: var(--st-ink); }
+  .perform .pinst .item.act, .perform .pinst .item:hover { background: rgb(var(--st-ink-rgb) / 0.08); }
+  /* an alankar's speed beside it: the page's segmented pill, on the stage's colours */
+  .psound { align-items: center; gap: 6px; }
+  .perform .pspeed { background: rgb(var(--st-ink-rgb) / 0.05); border-color: rgb(var(--st-ink-rgb) / 0.12); }
+  .perform .pspeed[hidden] { display: none; }
+  .perform .pspeed .ind { background: rgb(var(--st-ink-rgb) / 0.13); box-shadow: none; }
+  .perform .pspeed button { min-width: 36px; height: 40px; padding: 0 8px; color: rgb(var(--st-ink-rgb) / 0.62); font-variant-numeric: tabular-nums; }
+  .perform .pspeed button.on { color: var(--st-ink); font-weight: 600; }
+  /* the loop menu: quiet like the instrument, on a soft ink wash while a line loops */
+  .perform .ploop[hidden] { display: none; }
+  .perform .ploop.on .trigger { background: rgb(var(--st-ink-rgb) / 0.1); color: var(--st-ink); }
+  .perform .pinst .mhead { max-width: 170px; white-space: normal; line-height: 1.35; padding: 8px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgb(var(--st-ink-rgb) / 0.55); }
   .pview { grid-column: 3; justify-self: end; display: inline-flex; gap: 6px; }
   .pview .pbtn { min-width: 40px; height: 40px; padding: 0 12px; font-size: 14px; border-color: transparent; color: rgb(var(--st-ink-rgb) / 0.7); }
   .pview .pbtn:hover { background: rgb(var(--st-ink-rgb) / 0.06); }
   .pview .pbtn[aria-pressed="false"] { opacity: 1; text-decoration: line-through; text-decoration-color: rgb(var(--st-ink-rgb) / 0.4); }
   .pview .pbtn[hidden] { display: none; }
-  @media (max-width: 700px) { .perform .pnav { grid-template-columns: auto; justify-content: center; row-gap: 4px; } .pnav-go, .pview { grid-column: 1; justify-self: center; } .pview { order: -1; } }
+  /* a narrow screen: the sound and speed on a row of their own, then Back · Next with A− A+ beside them */
+  @media (max-width: 700px) { .perform .pnav { grid-template-columns: auto auto; justify-content: center; column-gap: 6px; row-gap: 6px; } .psound { grid-row: 1; grid-column: 1 / -1; justify-self: center; } .pnav-go { grid-row: 2; grid-column: 1; } .pview { grid-row: 2; grid-column: 2; gap: 0; } .pnav-go .pbtn.wide { min-width: 100px; font-size: 16px; } }
   /* the two ways to practice, Sing and Pitch: one pill, an icon each, filled when on (not faded when off: they're
      choices, not settings) */
   .pmodes { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid rgb(var(--st-ink-rgb) / 0.18); border-radius: 999px; }
@@ -404,6 +425,9 @@
   /* an alankar in Perform: one column per svara, Roman over Devanagari, centred and given room; a line breaks
      only between groups */
   .pbody.alk .pline { text-align: center; }
+  /* scrolling an alankar's lines stops each line in the middle (089395 makes it the current one) */
+  .pbody.alk { scroll-snap-type: y mandatory; }
+  .pbody.alk .pline { scroll-snap-align: center; }
   .pal { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; row-gap: calc(var(--pf) * 0.7); font-size: calc(var(--pf) * 1.1); }
   .pgr { display: inline-flex; }
   .psep { width: 0.6em; }
@@ -426,6 +450,11 @@
   .ptempo { display: inline-flex; align-items: center; gap: 2px; padding: 0 2px; border: 1px solid rgb(var(--st-ink-rgb) / 0.18); border-radius: 999px; }
   .ptempo[hidden] { display: none; }
   .ptempo .pbtn { border: 0; min-width: 38px; height: 40px; padding: 0 8px; font-size: 18px; }
+  /* the page's gradient tempo slider, on the stage: the same ember-to-flame fill, the rest a wash of the stage's ink */
+  .ptempo input[type=range].ios { width: 120px; min-width: 0; height: 40px; margin: 0 2px 0 4px; }
+  .perform input[type=range].ios::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--flame), var(--ember) var(--p), rgb(var(--st-ink-rgb) / 0.14) var(--p) 100%); }
+  .perform input[type=range].ios::-moz-range-track { background: rgb(var(--st-ink-rgb) / 0.14); }
+  @media (max-width: 400px) { .ptempo input[type=range].ios { width: 96px; } }
   .pbpm { font-size: 12px; color: rgb(var(--st-ink-rgb) / 0.62); white-space: nowrap; min-width: 52px; text-align: center; }
   .pbpm b { font-size: 15px; color: var(--st-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
   .ptitlebox { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
@@ -1958,7 +1987,11 @@
 /* a phone: Perform's bar wraps to a second row rather than pushing the page wider than the screen */
 @media (max-width: 560px) {
   .perform .pbar { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
-  .perform .pbar .ptitlebox { order: -1; flex: 1 0 100%; justify-content: center; }
+  .perform .pbar .ptitlebox { order: -1; flex: 1 0 100%; justify-content: center; padding: 0 50px; }
+  /* ✕ sits at the end of the title's row, so the tempo slider and the modes each keep a row */
+  .perform .pbar { position: relative; }
+  .perform .pexit { position: absolute; right: 10px; top: max(10px, env(safe-area-inset-top)); margin: 0; }
+  .perform .pmode .plbl { white-space: nowrap; }
 }
 
 /* the rāg card and the chord card: a title, the why in one sentence, then the details under a small label */
@@ -2240,7 +2273,7 @@
 <div class="perform" id="perform" role="dialog" aria-modal="true" aria-label="Performance mode" hidden>
   <div class="pbar">
     <button type="button" class="pbtn pplay" id="pfPlay" aria-label="Play or pause"></button>
-    <span class="ptempo" id="pfBpmWrap"><button type="button" class="pbtn" id="pfSlower" aria-label="Slower">−</button><span class="pbpm"><b id="pfBpm">80</b> BPM</span><button type="button" class="pbtn" id="pfFaster" aria-label="Faster">+</button></span>
+    <span class="ptempo" id="pfBpmWrap"><button type="button" class="pbtn" id="pfSlower" aria-label="Slower">−</button><input type="range" class="ios" id="pfBpmR" min="30" max="200" value="80" aria-label="Tempo"><span class="pbpm"><b id="pfBpm">80</b> BPM</span><button type="button" class="pbtn" id="pfFaster" aria-label="Faster">+</button></span>
     <div class="ptitlebox"><button type="button" class="pbtn pstep" id="pfPrevPiece" aria-label="Previous alankar" hidden>‹</button><div class="ptitle" id="pfTitle"></div><button type="button" class="pbtn pstep" id="pfNextPiece" aria-label="Next alankar" hidden>›</button></div>
     <span class="pmodes" role="group" aria-label="Ways to practice">
       <button type="button" class="pbtn pmode rv-sing" id="pfSing" aria-pressed="false" title="Sing along: the mic marks each svara in tune, flat or sharp"><svg class="pico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span class="plbl">Sing</span></button>
@@ -2258,7 +2291,7 @@
   <div class="pkeys" id="pfKeysRow" hidden><canvas id="pfKeys" aria-label="A keyboard lighting the note being sung"></canvas><button type="button" class="pbtn" id="pfKeySa" aria-pressed="false">Sa on C♯</button></div>
   <div class="pwheel" id="pfWheel" aria-hidden="true"></div>
   <div class="prun" id="pfRun" hidden aria-label="Today’s practice"><span class="prun-dots" id="pfRunDots" aria-hidden="true"></span><span class="prun-k" id="pfRunK"></span><button type="button" class="pbtn prun-go" id="pfRunGo"></button></div>
-  <div class="pnav"><span class="pnav-go"><button type="button" class="pbtn wide" id="pfPrev">‹ Back</button><button type="button" class="pbtn wide" id="pfNext">Next ›</button></span>
+  <div class="pnav"><span class="psound"><span class="menu pinst" id="pfInst" aria-label="Instrument"></span><span class="seg pspeed" id="pfSpeed" aria-label="Speed: 1× barābar, 2× dugun, 4× chaugun, All one after another" title="1× barābar · 2× dugun · 4× chaugun · All: one after another"></span><span class="menu pinst ploop" id="pfLoop" aria-label="Loop"></span></span><span class="pnav-go"><button type="button" class="pbtn wide" id="pfPrev">‹ Back</button><button type="button" class="pbtn wide" id="pfNext">Next ›</button></span>
     <span class="pview" role="group" aria-label="How the lines look"><button type="button" class="pbtn" id="pfSmaller" aria-label="Smaller text">A−</button><button type="button" class="pbtn" id="pfBigger" aria-label="Bigger text">A+</button><button type="button" class="pbtn" id="pfSargam" aria-pressed="true" title="Show the sargam under the words">Sargam</button></span></div>
 </div>
 
@@ -2805,7 +2838,7 @@ function selectBandish(id) {
   const ly = document.querySelector('#sing [data-v="lyrics"]');
   if (ly) ly.textContent = B.kind === 'alankar' ? 'Ākār' : 'Lyrics';
   renderTaalBar();
-  UI.setBpm?.(PREFS.bpm?.[B.id] || B.bpm || 80);
+  UI.setBpm?.(pieceBpm(B, PREFS.bpm)); // an alankar starts at 35 until you choose (089395)
   LEARN.idx = LEARN.cur = 0;
   UI.setKind?.(B);
   if (B.kind === 'bandish') savePref('recent', [B.id, ...(PREFS.recent || []).filter(x => x !== B.id)].slice(0, 8));
@@ -3934,6 +3967,7 @@ function sequenceFor(kind) {
   if (kind === 'phrase') return { steps: PHRASE.steps, loopStart: 0 };
   if (kind === 'learn') return learnSequence(LEARN.idx);
   const pfAlk = kind === 'perform' && B.kind === 'alankar' && !$('perform').hidden;
+  if (pfAlk && PF.loop) return pfLoopSeq(); // one line, round and round (089395)
   const seq = buildSequence($('mode').value, $('loop').checked && !pfAlk);
   return pfAlk ? pfCountSteps(seq) : seq;
 }
@@ -10688,6 +10722,118 @@ function initPerformSing() {
   });
 }
 /* ------------------------------------------------------------------ *
+ *  Perform, made for alankars: each alankar starts slow, at 35 BPM, the first time it's played, and after that at
+ *  the tempo you last chose for it (kept per piece in PREFS.bpm, as every piece's is).
+ * ------------------------------------------------------------------ */
+/* ---- perform-alk pure ---- */
+// a piece's tempo: the one kept for it (a number, or the text of one, 30–200), else 35 for an alankar, else its own
+function pieceBpm(b, kept) {
+  const v = kept && typeof kept === 'object' ? +kept[b.id] : NaN;
+  if (v >= 30 && v <= 200) return Math.round(v);
+  return b.kind === 'alankar' ? 35 : +b.bpm || 80;
+}
+// one line of an alankar, looped: its notes (keys "sec-row-col", as Perform marks them) at each speed in turn
+// ('all': barābar, dugun, chaugun), each round followed by one silent beat to breathe; it starts again at the top
+function pfLineSteps(keys, speed) {
+  const notes = keys.map(k => { const p = String(k).split('-'), col = +p.pop(), row = +p.pop(); return { sec: p.join('-'), row, col }; });
+  const speeds = speed === 'all' ? [1, 2, 4] : [+speed || 1];
+  const steps = [];
+  if (notes.length) for (const sp of speeds) steps.push(...notes.map(st => ({ ...st, speed: sp })), { silent: true, col: 0 });
+  return { steps, loopStart: 0 };
+}
+// the loop menu's value from the loop and the speed-up: 'off', or the BPM added each round ('0' when none)
+const pfLoopValue = (loop, ramp) => (loop ? String([0, 2, 5, 10].includes(+ramp) ? +ramp : 0) : 'off');
+/* ---- end perform-alk pure ---- */
+
+/* ---- scrolling picks the line ------------------------------------------------------------------------------
+ * On an alankar the lines snap to the middle as you scroll (CSS scroll-snap), and the drum turns with them: the
+ * line nearest the middle is the current one. Once the scroll settles it's centred; ▶ then counts in from it.
+ * While it plays, the view stops following the playback as long as you scroll, and if you settle on another line it
+ * counts in and plays from there, as a tap on that line does; settle back on the line playing and it carries on.
+ * A scroll is yours when a wheel, touch or press on the lines came after Perform's own last scroll (pfGo). */
+const PSCROLL = { userAt: 0, autoAt: 0, timer: 0 };
+const pfUserScrolling = () => PSCROLL.userAt > PSCROLL.autoAt && performance.now() - PSCROLL.userAt < 900;
+function pfNearest() {
+  const body = $('pfBody'), mid = body.scrollTop + body.clientHeight / 2;
+  let best = -1, d = Infinity;
+  body.querySelectorAll('.pline').forEach((r, j) => { const x = Math.abs(r.offsetTop + r.offsetHeight / 2 - mid); if (x < d) { d = x; best = j; } });
+  return best;
+}
+const pfPlaying = () => session?.kind === 'perform' || !!PF.counting;
+function pfScrolled() {
+  if (B.kind !== 'alankar' || $('perform').hidden || !(PSCROLL.userAt > PSCROLL.autoAt)) return;
+  PSCROLL.userAt = performance.now(); // a fling's glide is still yours
+  const k = pfNearest();
+  if (k >= 0 && k !== PF.cur) { pfGo(k, false, false); if (!pfPlaying()) pausedAt = null; }
+  clearTimeout(PSCROLL.timer);
+  PSCROLL.timer = setTimeout(pfSettled, 160);
+}
+function pfSettled() {
+  if ($('perform').hidden || B.kind !== 'alankar') return;
+  const k = pfNearest();
+  if (k < 0) return;
+  if (pfPlaying() && k !== PF.playK) return pfRestartAt(k);
+  pfGo(k);
+}
+function initPerformAlk() {
+  PF.loop = PREFS.pfLoop === true;
+  PF.loopOpts = [{ value: 'off', label: 'Once' }, { header: 'Loop this line, +BPM each round' }, { value: '0', label: 'Loop' },
+    { value: '2', label: 'Loop +2' }, { value: '5', label: 'Loop +5' }, { value: '10', label: 'Loop +10' }];
+  PF.loopMenu = Menu($('pfLoop'), PF.loopOpts, pfLoopValue(PF.loop, RAMP), pfLoopSet);
+  pfLoopShow();
+  const body = $('pfBody'), mine = () => { PSCROLL.userAt = performance.now(); };
+  for (const ev of ['wheel', 'touchstart', 'touchmove', 'pointerdown']) body.addEventListener(ev, mine, { passive: true });
+  body.addEventListener('scroll', pfScrolled, { passive: true });
+}
+
+/* ---- loop this line -----------------------------------------------------------------------------------------
+ * One quiet menu beside the speed: Once (the alankar through, as before), or Loop this line, at the same tempo or a
+ * little faster each round (+2, +5 or +10 BPM: the page's Speed up, RAMP, which Stop puts back). Looping, the line
+ * playing is the one that loops; Back, Next, a tap or a scroll moves the loop to another line, counting in again. */
+function pfLoopSeq() {
+  const line = $('pfBody').querySelectorAll('.pline')[PF.playK ?? PF.cur];
+  return pfLineSteps(line ? [...line.querySelectorAll('.pn')].map(n => n.dataset.key) : [], alankarSpeed);
+}
+// Back / Next (and the arrow keys): looping and playing, the loop moves there; looping and paused, ▶ starts there
+function pfStep(d) {
+  if (!(PF.loop && B.kind === 'alankar')) return pfGo(PF.cur + d);
+  const k = Math.max(0, Math.min($('pfBody').querySelectorAll('.pline').length - 1, PF.cur + d));
+  if (pfPlaying()) return pfRestartAt(k);
+  pausedAt = null; pfGo(k);
+}
+function pfLoopShow() {
+  const el = $('pfLoop'); if (!el) return;
+  el.hidden = B.kind !== 'alankar';
+  el.classList.toggle('on', PF.loop);
+  PF.loopMenu?.setOptions(PF.loopOpts, pfLoopValue(PF.loop, RAMP));
+}
+function pfLoopSet(v) {
+  PF.loop = v !== 'off'; savePref('pfLoop', PF.loop);
+  if (PF.loop) UI.setRamp?.(+v);
+  pfLoopShow();
+  // playing: the new way round starts from the line playing, counted in
+  if (!$('perform').hidden && pfPlaying()) pfRestartAt(PF.playK ?? PF.cur);
+  else pausedAt = null;
+}
+
+/* ---- moving while playing keeps the tempo ----------------------------------------------------------------------
+ * Playing from another line (a tap, a scroll, Back or Next while looping, a new speed or loop) stops and counts in
+ * again. Stop puts back the tempo a Speed up climb started from; moving keeps the tempo reached instead, and the
+ * new run remembers where the climb started, so Stop still goes back there. */
+function pfRestartAt(k) {
+  const keep = bpm(), from = session?.rampFrom ?? PF.carryRamp;
+  if (session) stop();
+  UI.setBpm(keep);
+  PF.carryRamp = from;
+  pfStartAt(k);
+}
+// pfStartAt's play: the run carries the climb's start, when it was moved to
+function pfPlayFrom(idx) {
+  play(idx, 'perform');
+  if (PF.carryRamp != null && session) session.rampFrom = PF.carryRamp;
+  PF.carryRamp = null;
+}
+/* ------------------------------------------------------------------ *
  *  Your own pages, made from a recording (Recordings → What is this? → A new page)
  *  A page is an alankar, bandish or bhajan with a name, a rāg and maybe a tāl, and no notation yet: it shows the
  *  rāg, its recordings and Practice first. It's kept on the recording that made it (r.page = { id, kind, title,
@@ -13474,18 +13620,29 @@ function initControls() {
     renderAll();
   });  UI.alkRaagSet = id => alkMenu.setOptions(alkOpts, id); // a rāg's page sends you to its alankars
 
-  Segmented($('speed'), [{ value: '1', label: '1×' }, { value: '2', label: '2×' }, { value: '4', label: '4×' }, { value: 'all', label: 'All' }], alankarSpeed, v => { alankarSpeed = v; savePref('speed', v); stopIfActive(); });
+  // an alankar's speed, on the page and in Perform, each mirroring the other. In Perform, playing, it counts in again
+  // from the line playing at the new speed (the sequence changes under it); elsewhere it stops, as before
+  const speedOpts = [{ value: '1', label: '1×' }, { value: '2', label: '2×' }, { value: '4', label: '4×' }, { value: 'all', label: 'All' }];
+  const setSpeed = v => {
+    alankarSpeed = v; savePref('speed', v); pageSpeed.set(v, false); pfSpeed.set(v, false);
+    if (!$('perform').hidden && pfPlaying()) pfRestartAt(PF.playK ?? PF.cur); else stopIfActive();
+  };
+  const pageSpeed = Segmented($('speed'), speedOpts, alankarSpeed, setSpeed);
+  const pfSpeed = Segmented($('pfSpeed'), speedOpts, alankarSpeed, setSpeed);
   UI.mode = Menu($('mode'), [{ value: 'full', label: 'Full' }], 'full', stopIfActive);
   Switch($('loop'), true, stopIfActive);
   RAMP = [0, 2, 5, 10].includes(PREFS.ramp) ? PREFS.ramp : 0;
-  Segmented($('ramp'), [{ value: '0', label: 'Off' }, { value: '2', label: '+2 BPM' }, { value: '5', label: '+5' }, { value: '10', label: '+10' }], String(RAMP), v => { RAMP = +v; savePref('ramp', RAMP); });
+  // Speed up, here and in Perform's loop menu (089395), each mirroring the other
+  const rampSeg = Segmented($('ramp'), [{ value: '0', label: 'Off' }, { value: '2', label: '+2 BPM' }, { value: '5', label: '+5' }, { value: '10', label: '+10' }], String(RAMP), v => { RAMP = +v; savePref('ramp', RAMP); pfLoopShow(); });
+  UI.setRamp = v => { RAMP = +v; savePref('ramp', RAMP); rampSeg.set(String(RAMP), false); };
 
   const order = ['piano', 'harmonium', 'sarangi', 'violin', 'voice'], instOpts = order.map(k => ({ value: k, label: INSTRUMENTS[k].name }));
-  // the instrument can be changed from Sound or from the mini player; each mirrors the other
+  // the instrument can be changed from Sound, the mini player or Perform; each mirrors the others
   const mainInst = Menu($('inst'), instOpts, instrument, v => setInstrument(v));
   const miniInst = Menu($('miniInst'), instOpts, instrument, v => setInstrument(v));
+  const pfInst = Menu($('pfInst'), instOpts, instrument, v => setInstrument(v));
   const setInstrument = v => {
-    mainInst.setOptions(instOpts, v); miniInst.setOptions(instOpts, v);
+    mainInst.setOptions(instOpts, v); miniInst.setOptions(instOpts, v); pfInst.setOptions(instOpts, v);
     instrument = v;
     savePref('instrument', v);
     $('singRow').style.display = v === 'voice' ? '' : 'none';
@@ -13523,7 +13680,7 @@ function initControls() {
     $('bpmLbl').innerHTML = `${v}<small>BPM</small>`;
     $('laya').textContent = v <= 60 ? 'Vilambit' : v <= 120 ? 'Madhya laya' : 'Drut';
     $('miniBpm').textContent = `${v} BPM`;
-    if ($('pfBpm')) $('pfBpm').textContent = v;
+    if ($('pfBpm')) { $('pfBpm').textContent = v; $('pfBpmR').value = v; fillRange($('pfBpmR')); }
     fillRange($('bpm'));
   };
   UI.setBpm = setBpm;
@@ -13908,6 +14065,8 @@ function renderPerform() {
   $('pfBpmWrap').hidden = !B.sections.length;
   $('pfSargam').setAttribute('aria-pressed', PF.sargam);
   $('pfSargam').hidden = B.kind === 'alankar'; // an alankar has no words to put the sargam under
+  $('pfSpeed').hidden = B.kind !== 'alankar'; // barābar, dugun, chaugun: an alankar's
+  pfLoopShow();
   pfGo(PF.cur, false);
   pvRefresh();
 }
@@ -13924,7 +14083,7 @@ function pfFollow(step) {
   if (step.silent) return pfCountIn(step);
   const key = `${step.sec}-${step.row}-${step.col}`;
   const k = PF.lineOf?.[key];
-  if (k != null && k !== PF.cur) pfGo(k);
+  if (k != null) { PF.playK = k; if (k !== PF.cur && !pfUserScrolling()) pfGo(k); } // not while you scroll the lines (089395)
   const line = $('pfBody').querySelectorAll('.pline')[PF.cur];
   const notes = line ? [...line.querySelectorAll('.pn')] : [], at = notes.findIndex(n => n.dataset.key === key);
   if (at < 0) return;
@@ -13945,6 +14104,8 @@ function pfCountIn(step) {
   const nx = s.steps[k];
   const li = nx && PF.lineOf?.[`${nx.sec}-${nx.row}-${nx.col}`];
   if (li == null) return;
+  PF.playK = li;
+  if (pfUserScrolling()) return;
   if (li !== PF.cur) pfGo(li);
   const line = $('pfBody').querySelectorAll('.pline')[li];
   line.classList.add('live');
@@ -13976,7 +14137,8 @@ function pfCountBeat(step) {
   let k = s.currentIdx;
   while (k < s.steps.length && s.steps[k].silent) k++;
   const nx = s.steps[k], li = nx && PF.lineOf?.[`${nx.sec}-${nx.row}-${nx.col}`];
-  if (li != null && li !== PF.cur) pfGo(li);
+  if (li != null) PF.playK = li;
+  if (li != null && li !== PF.cur && !pfUserScrolling()) pfGo(li);
 }
 // one click of a count-in: higher on the first
 function pfClick(t, first, out = ctx.destination) {
@@ -14029,7 +14191,8 @@ function pfPlayState() {
   $('pfPlay').innerHTML = session ? ICON.pause : ICON.play;
   if (!session && !PF.counting) $('pfCount').hidden = true; // paused or stopped mid count-in
 }
-function pfGo(i, smooth = true) {
+// scroll: false turns the drum to line i without scrolling to it (a scroll of your own is already moving there)
+function pfGo(i, smooth = true, scroll = true) {
   const rows = [...$('pfBody').querySelectorAll('.pline')];
   if (!rows.length) return;
   PF.cur = Math.max(0, Math.min(rows.length - 1, i));
@@ -14045,7 +14208,9 @@ function pfGo(i, smooth = true) {
     h.style.setProperty('--d', d); h.style.setProperty('--ad', Math.abs(d)); h.classList.toggle('far', Math.abs(d) > 2);
   });
   if (PF.mark && !rows[PF.cur].contains(PF.mark)) PF.mark.remove();
+  if (!scroll) return;
   const r = rows[PF.cur], body = $('pfBody');
+  PSCROLL.autoAt = performance.now();
   body.scrollTo({ top: r.offsetTop + r.offsetHeight / 2 - body.clientHeight / 2, behavior: smooth ? 'smooth' : 'auto' });
 }
 async function pfWake() { try { PF.wake = await navigator.wakeLock?.request('screen'); } catch {} }
@@ -14087,10 +14252,11 @@ function pfStepOf(k) {
 const countBeat = () => 60 / (B.kind === 'alankar' ? Math.max(90, bpm()) : bpm());
 function pfStartAt(k) {
   pfCancelCount();
+  PF.playK = k; // before the steps: a looped line is the one about to play
   const idx = pfStepOf(k), steps = sequenceFor('perform').steps;
   const n = B.kind === 'alankar' || !steps[idx]?.lead ? 4 : 0;
   pfGo(k);
-  if (!n) { play(idx, 'perform'); return pfPlayState(); }
+  if (!n) { pfPlayFrom(idx); return pfPlayState(); }
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
   if (ctx.state === 'suspended') ctx.resume();
   const beat = countBeat(), t0 = ctx.currentTime + 0.08, cd = $('pfCount');
@@ -14099,7 +14265,7 @@ function pfStartAt(k) {
   for (let i = 0; i < n; i++) PF.counting.timers.push(setTimeout(() => {
     cd.hidden = false; cd.textContent = n - i; cd.classList.remove('beat'); void cd.offsetWidth; cd.classList.add('beat');
   }, (0.08 + i * beat) * 1000));
-  PF.counting.timers.push(setTimeout(() => { cd.hidden = true; PF.counting = null; play(idx, 'perform'); pfPlayState(); }, (0.08 + n * beat) * 1000 - 120));
+  PF.counting.timers.push(setTimeout(() => { cd.hidden = true; PF.counting = null; pfPlayFrom(idx); pfPlayState(); }, (0.08 + n * beat) * 1000 - 120));
   $('pfPlay').innerHTML = ICON.pause;
 }
 function pfCancelCount() {
@@ -14126,30 +14292,33 @@ function initPerform() {
   $('pfNextPiece').addEventListener('click', () => pfToPiece(1));
   $('pfSlower').addEventListener('click', () => $('bpmDown').click());
   $('pfFaster').addEventListener('click', () => $('bpmUp').click());
+  // the slider is the page's own, in Perform's colours: it moves the page's tempo, which is kept for this piece
+  $('pfBpmR').addEventListener('input', e => { $('bpm').value = e.target.value; $('bpm').dispatchEvent(new Event('input')); });
   $('pfBigger').addEventListener('click', () => size(4));
   $('pfSmaller').addEventListener('click', () => size(-4));
   $('pfSargam').addEventListener('click', () => { PF.sargam = !PF.sargam; savePref('pfSargam', PF.sargam); renderPerform(); });
   $('pfPlay').addEventListener('click', () => {
-    if (pfCancelCount()) return;
+    if (pfCancelCount()) { if (PF.carryRamp != null) UI.setBpm(PF.carryRamp); PF.carryRamp = null; return; } // stopped in the count-in: as Stop, back to where a climb began
     if (session) pause(); else if (pausedAt != null && pausedKind === 'perform') play(pausedAt, pausedKind); else return pfStartAt(PF.cur);
     pfPlayState();
   });
-  $('pfNext').addEventListener('click', () => pfGo(PF.cur + 1));
-  $('pfPrev').addEventListener('click', () => pfGo(PF.cur - 1));
+  $('pfNext').addEventListener('click', () => pfStep(1));
+  $('pfPrev').addEventListener('click', () => pfStep(-1));
   // tap a line: go to it; while it's playing (or counting in), count in again and carry on from there
   $('pfBody').addEventListener('click', e => {
     const l = e.target.closest('.pline'); if (!l) return;
-    if (session?.kind === 'perform' || PF.counting) { if (session) { stop(); } return pfStartAt(+l.dataset.k); }
+    if (session?.kind === 'perform' || PF.counting) return pfRestartAt(+l.dataset.k);
     pausedAt = null; pfGo(+l.dataset.k);
   });
   document.addEventListener('keydown', e => {
-    if ($('perform').hidden) return;
+    if ($('perform').hidden || e.target.matches?.('input, select, textarea')) return; // the tempo slider keeps its own arrows
     if (PV.on && B.sections.length && pvKey(e)) return;
-    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); pfGo(PF.cur + 1); }
-    else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); pfGo(PF.cur - 1); }
+    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); pfStep(1); }
+    else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); pfStep(-1); }
     else if (e.key === 'Escape') closePerform();
   });
   document.addEventListener('visibilitychange', () => { if (!$('perform').hidden && document.visibilityState === 'visible') pfWake(); });
+  initPerformAlk();
 }
 
 /* ------------------------------------------------------------------ *
