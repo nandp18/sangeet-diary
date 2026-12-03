@@ -1474,6 +1474,20 @@
   .pp-a .pbtn { height: 38px; padding: 0 14px; font-size: 14px; }
   .pp-got[aria-pressed="true"] { color: var(--ok) !important; border-color: var(--ok) !important; background: none !important; }
   @media (max-width: 640px) { .pp { grid-template-columns: minmax(0, 1fr); } .pp-spark { width: 100%; } .pp-a { justify-content: flex-start; } }
+  /* a passage over the weeks (08936): your takes of it, oldest first, plain rows with hairlines inside the card */
+  .pp-ovb { margin-left: 10px; font-size: 13px; font-weight: 500; color: var(--st-ink); text-decoration-color: rgb(var(--st-ink-rgb) / 0.3); }
+  .pp-ov { grid-column: 1 / -1; animation: poIn .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes poIn { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .pp-ov { animation: none; } }
+  .po-k { font-size: 13px; color: rgb(var(--st-ink-rgb) / 0.62); padding-bottom: 6px; font-variant-numeric: tabular-nums; }
+  .po-r { display: grid; grid-template-columns: 56px minmax(0, 1fr) 44px 44px; gap: 12px; align-items: center; min-height: 64px; border-top: 1px solid rgb(var(--st-ink-rgb) / 0.1); }
+  .po-d { font-size: 13px; color: rgb(var(--st-ink-rgb) / 0.75); font-variant-numeric: tabular-nums; }
+  .po-c { display: block; width: 100%; height: 56px; }
+  .po-none { height: auto; font-size: 13px; color: rgb(var(--st-ink-rgb) / 0.5); }
+  .po-v { font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; color: rgb(var(--st-ink-rgb) / 0.75); }
+  .po-v.best { color: var(--st-me); font-weight: 700; }
+  .po-play { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .po-play svg { width: 16px; height: 16px; }
   /* all recordings: the sheet from the top bar */
   .rs-f[hidden] { display: none; }
   .rs-f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); }
@@ -1534,6 +1548,32 @@
   .rl-top .btn { height: 40px; padding: 0 18px; font-size: 14px; }
   .rl-tools { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0 var(--gut) 12px; }
   .rl-tools[hidden] { display: none; }
+  /* Find a phrase (08955): a keypad of the twelve svaras under the tools, and every place it's sung as plain rows */
+  .rl-tools .rl-findb { height: 40px; border-radius: 12px; padding: 0 14px; font-size: 15px; }
+  .rl-tools .rl-findb[aria-expanded="true"] { background: var(--wash); border-color: var(--ink); }
+  .rl-find { flex: none; padding: 4px var(--gut) 16px; border-bottom: 1px solid var(--line); animation: rfIn .3s cubic-bezier(.2,.8,.2,1); }
+  .rl-find[hidden] { display: none; }
+  @keyframes rfIn { from { opacity: 0; transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { .rl-find { animation: none; } }
+  .rf-q { min-height: 40px; font-size: 26px; line-height: 40px; letter-spacing: .02em; }
+  .rf-q .m { font-size: 15px; color: var(--ink-2); letter-spacing: 0; }
+  .rf-keys { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 6px; max-width: 720px; margin: 8px 0; }
+  .rf-k { height: 48px; min-width: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); font-size: 20px; color: var(--ink); cursor: pointer; transition: transform .12s; }
+  .rf-k:active { transform: scale(.94); }
+  .rf-k:disabled { opacity: .35; cursor: default; }
+  .rf-back { font-size: 18px; }
+  .rf-a { display: flex; gap: 18px; font-size: 14px; }
+  .rf-m { margin: 14px 0 4px; font-size: 14px; color: var(--ink-2); }
+  .rf-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .rf-t { display: flex; flex-direction: column; min-width: 0; }
+  .rf-t b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rf-t span { font-size: 13px; color: var(--ink-2); }
+  .rf-at { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: flex-end; }
+  .rf-n { font-size: 13px; font-weight: 600; margin-right: 4px; font-variant-numeric: tabular-nums; }
+  .rf-go { min-width: 44px; height: 36px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font: inherit; font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; cursor: pointer; }
+  .rf-go:hover { background: var(--wash); }
+  .rf-more { font-size: 13px; color: var(--ink-2); }
+  @media (max-width: 640px) { .rf-keys { grid-template-columns: repeat(7, minmax(0, 1fr)); } .rf-r { grid-template-columns: minmax(0, 1fr); } .rf-at { justify-content: flex-start; } }
   .rl-tools input, .rl-tools select { height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); font: inherit; font-size: 15px; color: var(--ink); padding: 0 12px; }
   .rl-tools input { flex: 1; min-width: 200px; font-size: 16px; }
   .rl-tools input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
@@ -2153,10 +2193,11 @@
       <div class="rl-add"><button type="button" class="btn dark" id="rsAdd">+ Add recordings</button><button type="button" class="linkbtn rl-sendlink" id="rlSendLink">Send from your phone</button></div>
     </div>
     <div class="rl-tools" id="rlTools">
-      <input type="search" id="rlSearch" placeholder="Search name, piece, rāg or tag" aria-label="Search recordings" autocomplete="off">
+      <input type="search" id="rlSearch" placeholder="Search name, piece, rāg or tag" aria-label="Search recordings" autocomplete="off"><button type="button" class="btn line rl-findb" id="rlFindB" aria-expanded="false" aria-controls="rlFind">Find a phrase</button>
       <select id="rlRaag" aria-label="Rāg"></select><select id="rlGroup" aria-label="Group"></select><select id="rlSort" aria-label="Sort"></select>
       <div class="chips rl-chips" id="rlChips"></div>
     </div>
+    <div class="rl-find" id="rlFind" role="region" aria-label="Find a phrase in your recordings" hidden></div>
     <input type="file" id="rsFile" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.caf,.flac" multiple hidden>
     <div class="sheet-body rs-body"><div id="rsList"></div><div class="rs-sync" id="rsCloud" hidden></div><div class="rs-sync" id="rsSync"></div><input type="file" id="rsSyncFile" hidden>
       <details class="rl-share" id="rlShare">
@@ -6471,8 +6512,8 @@ function initRecs() {
   $('rvSa').addEventListener('change', async e => { const r = REC.cur; r.sa = e.target.value ? +e.target.value : null; r.changed = new Date().toISOString(); await recPut(r); rvAnalyse(); renderRecBackup(); });
   rvPointer(); rvMoreInit(); rvTabsInit(); initChords(); moInit();
   initRecLines();
-  initRecPractice(); initRecVideo(); initSing(); initTakes(); initFree(); initProgress(); initPerformSing(); initRaags(); initLearn();
-  initRecSheet(); initRecSync(); initCloud();
+  initRecPractice(); initRecVideo(); initSing(); initTakes(); initPassage(); initParts(); initFree(); initProgress(); initPerformSing(); initRaags(); initLearn();
+  initRecSheet(); initFind(); initRecSync(); initCloud();
   try { REC.details = localStorage.getItem('bandish.rvDetails') === '1'; } catch {}
   $('rvDetails').setAttribute('aria-pressed', !!REC.details);
   $('rvDetails').addEventListener('click', () => {
@@ -6668,7 +6709,7 @@ function rvAnalyse() {
   const my = rvMySaHz(), same = rvPc(my) === rvPc(A.sa);
   $('rvKey').innerHTML = `<option value="mine"${rvMine() ? ' selected' : ''}>Sa on ${HARMONIUM[rvPc(my)]}</option><option value="theirs"${rvMine() ? '' : ' selected'}>Sa on ${WEST[rvPc(A.sa)]}</option>`;
   const who = recSinger(r);
-  $('rvMeta').innerHTML = [who && (who === 'me' ? 'You singing' : who === 'teacher' ? 'Your teacher' : homeEsc(who)), A.raag && `Rāg <b>${A.raag.name}</b>`, `Sa <b>${rvWest(A.sa, REC.details)}</b>${REC.details ? ` (${A.sa.toFixed(1)} Hz${r.sa ? '' : ', as heard'})` : r.sa ? '' : ' (as heard)'}`, rvMine() && !same && `keys: Sa on <b>${HARMONIUM[rvPc(my)]}</b>`, `${recDur(A.duration)}`, `${A.phrases.length} phrases`, r.voice && '<span title="The harmonium, tabla and keyboard were taken out on your Mac before the pitch was read; you hear the recording as it was">line from the voice alone</span>'].filter(Boolean).join(' · ');
+  $('rvMeta').innerHTML = [who && (who === 'me' ? 'You singing' : who === 'teacher' ? 'Your teacher' : homeEsc(who)), A.raag && `Rāg <b>${A.raag.name}</b>`, `Sa <b>${rvWest(A.sa, REC.details)}</b>${REC.details ? ` (${A.sa.toFixed(1)} Hz${r.sa ? '' : ', as heard'})` : r.sa ? '' : ' (as heard)'}`, rvMine() && !same && `keys: Sa on <b>${HARMONIUM[rvPc(my)]}</b>`, `${recDur(A.duration)}`, `${A.phrases.length} phrases`, r.voice && '<span title="The harmonium, tabla and keyboard were taken out on your Mac before the pitch was read; you hear the recording as it was">line from the voice alone</span>', partsMeta(A)].filter(Boolean).join(' · ');
   // which rāg it sounds like (0862): to choose one for a recording without a page; for the others, a check
   // asked as the recordings list asks (the drone's Sa counted once, in raagHints), so both show the same scores
   $('rvGuess').innerHTML = raagGuessHTML(raagGuessOf(r), { set: !piece, id: r.id, is: piece ? piece.raagId : r.raagId || '', heard: raagSaHeard(r) });
@@ -6811,10 +6852,17 @@ function rvFrame(now) {
   // a seek drops what's still on its way to the speakers, so the loop turns once its end has been heard
   if (V.loop && au.currentTime >= V.loop[1] + rvLag()) rvLoopRound();
   if (REC.only && au.currentTime >= REC.only.end + rvLag()) { REC.only = null; au.pause(); }
+  partsSkip(au); // past your teacher talking, when that's on (0874)
   const t = rvNow();
   // Follow: the graph scrolls under a cursor that stays about a third of the way across, easing there after a seek
   // (or gliding, if the cursor is out of view); not while the camera is moving it
-  if (V.follow && !au.paused && !RVCAM.raf) {
+  // A loop that fits in view holds the graph still over it, so only the cursor moves: following inside it slid the
+  // graph a little each frame and back each round, which redrew everything every frame (and ran an iPad's battery down)
+  const held = V.loop && V.loop[1] - V.loop[0] <= V.span * 0.9;
+  if (held && V.follow && !au.paused && !RVCAM.raf && (V.loop[0] < V.t0 || V.loop[1] > V.t0 + V.span)) {
+    const len = V.loop[1] - V.loop[0];
+    rvCamTo(V.loop[0] - Math.min(V.span * 0.35, (V.span - len) / 2), V.span, null, 260);
+  } else if (V.follow && !held && !au.paused && !RVCAM.raf) {
     const want = t - V.span * 0.35, dt = Math.min(50, now && RVCAM.at ? now - RVCAM.at : 16);
     if (t < V.t0 || t > V.t0 + V.span) rvCamTo(want, V.span, null, 260);
     else { V.t0 += (want - V.t0) * (rvStill() ? 1 : 1 - Math.exp(-dt / 90)); rvClamp(); }
@@ -6831,7 +6879,11 @@ const RVY = { lo: null, hi: null, key: '', want: null, at: 0, raf: 0, pin: false
 function rvYWant() {
   const A = REC.A, V = REC.V, H = A.hop, N = A.contour.length;
   if (RVY.pin) return { lo: A.lo, hi: A.hi };
-  const i0 = Math.max(0, Math.floor(V.t0 / H)), i1 = Math.min(N - 1, Math.ceil((V.t0 + V.span) / H)), q = Math.max(1, Math.round((i1 - i0) / 50));
+  // it fits the stretch drawn (rvDraw's strip, about 2.5 views) while the view is inside it: fitted to the view alone
+  // it eased on every frame as the graph scrolled, and the strip had to be drawn again each time
+  const S = RV_LAYER, inS = S.k && S.sspan === V.span * S.k && V.t0 >= S.s0 - 1e-6 && V.t0 + V.span <= S.s0 + S.sspan + 1e-6;
+  const a = inS ? S.s0 : V.t0, b = inS ? S.s0 + S.sspan : V.t0 + V.span;
+  const i0 = Math.max(0, Math.floor(a / H)), i1 = Math.min(N - 1, Math.ceil(b / H)), q = Math.max(1, Math.round((i1 - i0) / 50));
   const key = `${Math.round(i0 / q)},${Math.round(i1 / q)},${q}`;
   if (key === RVY.key && RVY.want) return RVY.want;
   const step = Math.max(1, Math.floor((i1 - i0) / 900)), v = [];
@@ -6879,6 +6931,9 @@ function rvColours() {
   return RV_CSS;
 }
 let RV_CSS_GEN = 0;
+// the time grid's step (at least 56 px apart) and its labels
+const rvTimeStep = (W, span) => [0.5, 1, 2, 5, 10, 15, 30, 60].find(s => s * (W - RV_PAD.l - RV_PAD.r) / span >= 56) || 60;
+const rvTimeLab = (t, step) => step < 1 ? t.toFixed(1) : rvFmt(t).replace(/\.0$/, '');
 const RV_LAYER = { plot: null, key: '', A: null, over: null, okey: '', oA: null }; // rvDraw's cached layers
 if (typeof matchMedia === 'function') matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { RV_CSS = null; if (REC.A && !$('recv').hidden) rvDraw(); });
 function rvDraw() {
@@ -6891,21 +6946,34 @@ function rvDraw() {
   const G0 = g, P = RV_PAD, H = A.hop;
   const { COL, ACC, ME, CARD, gen } = rvColours();
   const ink = a => `rgba(${STAGE.ink}, ${a})`, colOf = k => COL[ROM[rvSv(k)]];
-  const Y = OUT ? A : rvYRange(), x = t => P.l + (t - V.t0) / V.span * (W - P.l - P.r), y = c => P.t + (Y.hi - c) / (Y.hi - Y.lo) * (Hh - P.t - P.b), t1 = V.t0 + V.span;
+  const Y = OUT ? A : rvYRange(), x = t => P.l + (t - V.t0) / V.span * (W - P.l - P.r), y = c => P.t + (Y.hi - c) / (Y.hi - Y.lo) * (Hh - P.t - P.b);
+  let t1 = V.t0 + V.span;
   const own = k => !A.raag || A.raag.svaras.includes(((k % 12) + 12) % 12);
   const top = RV_STRIP.top + RV_STRIP.h + 2, bot = Hh - P.b, ct = OUT ? OUT.t : rvNow(), cx = x(ct);
   const now = A.phrases.findIndex(p => ct >= p.s * H && ct <= p.e * H), F = rvFeel(A, REC.cur);
   /* Layers: everything but the playhead goes to an offscreen canvas, kept while nothing it shows has changed (the
-   * view, the range, the loop, the phrase playing, the hover, the lines), so a frame where only the playhead moves
-   * is a copy and the playhead. A video draws straight to its own canvas. */
-  let fresh = true;
+   * range, the loop, the phrase playing, the hover, the lines), so a frame where only the playhead moves is a copy
+   * and the playhead. The layer is a strip wider than the view (about 2.5 views, starting a little behind it), and
+   * the view is cut from it: as the graph scrolls (Follow, a swipe) the cut moves along it, and the strip is drawn
+   * again only when the view leaves it or zooms, every 15 s or so of playing rather than every frame. The svara
+   * names down the side and the Hz down the right are copied from the strip's own edges. A video draws straight to
+   * its own canvas. */
+  let fresh = true, vis = null;
   if (!OUT) {
-    const d = devicePixelRatio || 1, L = RV_LAYER.plot ??= document.createElement('canvas');
-    if (L.width !== Math.round(W * d) || L.height !== Math.round(Hh * d)) { L.width = Math.round(W * d); L.height = Math.round(Hh * d); }
+    const d = devicePixelRatio || 1, L = RV_LAYER.plot ??= document.createElement('canvas'), plotW = W - P.l - P.r;
+    // as wide as fits in about 16M pixels (Safari's limit for one canvas), 2.5 views at most
+    const k = Math.max(1, Math.min(2.5, 16e6 / Math.max(1, plotW * d * Hh * d) - 0.01)), sspan = V.span * k;
+    let s0 = RV_LAYER.s0;
+    if (!(RV_LAYER.sspan === sspan && V.t0 >= s0 - 1e-6 && V.t0 + V.span <= s0 + sspan + 1e-6)) s0 = Math.max(0, V.t0 - V.span * (k - 1) * 0.15);
+    const WW = Math.round(P.l + plotW * k + P.r);
+    if (L.width !== Math.round(WW * d) || L.height !== Math.round(Hh * d)) { L.width = Math.round(WW * d); L.height = Math.round(Hh * d); }
     const clips = (REC.cur.clips || []).map(c => `${c.s}:${c.e}:${c.key}:${c.found}`).join();
-    const key = [W, Hh, d, V.t0, V.span, Y.lo, Y.hi, V.loop, now, REC.edge, REC.hov, REC.sel, REC.details, !!REC.mark, clips, REC.lines.length, RVY.pin, gen, chSig()].join('|');
-    fresh = key !== RV_LAYER.key || A !== RV_LAYER.A; RV_LAYER.key = key; RV_LAYER.A = A;
+    const key = [W, Hh, d, s0, sspan, Y.lo, Y.hi, V.loop, now, REC.edge, REC.hov, REC.sel, REC.details, !!REC.mark, clips, REC.lines.length, RVY.pin, gen, chSig()].join('|');
+    fresh = key !== RV_LAYER.key || A !== RV_LAYER.A; RV_LAYER.key = key; RV_LAYER.A = A; RV_LAYER.s0 = s0; RV_LAYER.sspan = sspan; RV_LAYER.k = k;
     g = L.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+    // the strip is drawn with the view set to it (x, t1 and the helpers that read REC.V follow), then set back
+    vis = { t0: V.t0, span: V.span, W, t1, d, plotW, WW, s0 };
+    if (fresh) { V.t0 = s0; V.span = sspan; W = WW; t1 = V.t0 + V.span; }
   }
   if (OUT) { g.fillStyle = CARD; g.fillRect(0, 0, W, Hh); } else if (fresh) g.clearRect(0, 0, W, Hh);
   // text with a ring of the card colour, so it reads over the line
@@ -6943,13 +7011,16 @@ function rvDraw() {
     say(rvWest(hz).split(' ')[0], 48, yy, '500 11px Inter, sans-serif', 0.4);
     say(Math.round(hz) + ' Hz', W - P.r + 6, yy, '500 11px Inter, sans-serif', 0.4, 'left');
   }
+  // the rest stays inside the plot: the side margins are copied from the strip's edges, and what spilled there from
+  // the strip's first and last seconds showed beside the svara names
+  if (!OUT) { g.save(); g.beginPath(); g.rect(P.l, 0, W - P.l - P.r, Hh); g.clip(); }
   // time along the top: hairlines down the plot, labels kept clear of the playhead's chip
-  const step = [0.5, 1, 2, 5, 10, 15, 30, 60].find(s => s * (W - P.l - P.r) / V.span >= 56) || 60;
+  const step = rvTimeStep(W, V.span);
   g.font = '500 11px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let t = Math.ceil(V.t0 / step) * step; t <= t1; t += step) {
     const xx = Math.round(x(t)) + 0.5;
     g.strokeStyle = ink(0.045); g.lineWidth = 1; g.beginPath(); g.moveTo(xx, top); g.lineTo(xx, bot); g.stroke();
-    if (Math.abs(xx - cx) > 40) { g.fillStyle = ink(0.4); g.fillText(step < 1 ? t.toFixed(1) : rvFmt(t).replace(/\.0$/, ''), xx, 12); }
+    if (OUT && Math.abs(xx - cx) > 40) { g.fillStyle = ink(0.4); g.fillText(rvTimeLab(t, step), xx, 12); } // on screen, drawn over the strip (below)
   }
 
   g.save(); g.beginPath(); g.rect(P.l, top, W - P.l - P.r, Hh); g.clip(); // the graph stays below the strip of lines
@@ -7026,7 +7097,6 @@ function rvDraw() {
   }
   if (!OUT) moMarks(g, x, bot, P.l, W - P.r); // ✦ where the rāg's phrases are sung (0873)
   for (const L of labels) L();
-  if (!OUT && RVY.pin) say('all', 4, Hh - 9, '600 11px Inter, sans-serif', 0.45, 'left'); // the pitch range pinned to the whole recording
   // hovering: a hairline and a ringed dot where the pointer reads the pitch
   if (!OUT && REC.hov != null && REC.hov >= V.t0 && REC.hov <= t1) {
     const hx = Math.round(x(REC.hov)) + 0.5, hc = A.contour[Math.round(REC.hov / H)];
@@ -7034,8 +7104,23 @@ function rvDraw() {
     if (!isNaN(hc)) { g.fillStyle = colOf(rvNear(hc)); g.strokeStyle = CARD; g.lineWidth = 2; g.beginPath(); g.arc(hx, y(hc), 4.5, 0, 7); g.fill(); g.stroke(); }
   }
   g.restore(); chLane(g, x, W, Hh, bot, colOf, ink, CARD); rvDrawStrip(g, x, W, Hh, colOf);
+  if (!OUT) g.restore();
+  if (!OUT && RVY.pin) say('all', 4, Hh - 9, '600 11px Inter, sans-serif', 0.45, 'left'); // the pitch range pinned to the whole recording
   }
-  if (!OUT) { g = G0; g.clearRect(0, 0, W, Hh); g.drawImage(RV_LAYER.plot, 0, 0, W, Hh); moDim(g, W, Hh, A, V); } // the page dims for a rāg phrase (0873)
+  if (vis) { V.t0 = vis.t0; V.span = vis.span; W = vis.W; t1 = vis.t1; }
+  if (!OUT) {
+    // the view cut from the strip (on a whole device pixel, so lines stay sharp), and its two edges
+    const { d, plotW, WW, s0 } = vis, Lc = RV_LAYER.plot, sx = Math.round((P.l + (V.t0 - s0) / V.span * plotW) * d) / d;
+    g = G0; g.clearRect(0, 0, W, Hh);
+    g.drawImage(Lc, 0, 0, P.l * d, Hh * d, 0, 0, P.l, Hh);
+    g.drawImage(Lc, sx * d, 0, plotW * d, Hh * d, P.l, 0, plotW, Hh);
+    g.drawImage(Lc, (WW - P.r) * d, 0, P.r * d, Hh * d, W - P.r, 0, P.r, Hh);
+    moDim(g, W, Hh, A, V);
+    // the times along the top go on each frame, so they keep clear of the playhead's chip as it moves
+    const step = rvTimeStep(W, V.span);
+    g.font = '500 11px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ink(0.4);
+    for (let t = Math.ceil(V.t0 / step) * step; t <= t1; t += step) { const xx = Math.round(x(t)) + 0.5; if (Math.abs(xx - cx) > 40) g.fillText(rvTimeLab(t, step), xx, 12); }
+  } // the page dims for a rāg phrase (0873)
   // the playhead: the accent, its time in a chip at the top, and a glowing dot on the voice in its svara's colour
   g.save(); g.beginPath(); g.rect(P.l - 30, 0, W - P.l - P.r + 60, Hh); g.clip();
   const cc = A.contour[Math.round(ct / H)], ci = Math.max(0, Math.min(A.contour.length - 1, Math.round(ct / H))), lev = F.L[ci];
@@ -7069,10 +7154,13 @@ function rvDraw() {
     const ph = now >= 0 ? A.phrases[now] : null, un = ph?.units.find(u => u.type === 'note' && u.conf !== 'low' && ci >= u.s && ci < u.e);
     if (un) {
       g.save(); g.beginPath(); g.rect(P.l, top, W - P.l - P.r, bot - top); g.clip();
-      g.strokeStyle = colOf(un.semi); g.lineWidth = F.width(ci) + 0.6; g.lineJoin = g.lineCap = 'round'; g.shadowColor = g.strokeStyle; g.shadowBlur = 6 + 10 * lev; g.beginPath();
+      // its glow is two wide, faint strokes under it rather than a shadow blur (worked out afresh every frame)
+      const gw = F.width(ci) + 0.6, blur = 6 + 10 * lev;
+      g.strokeStyle = colOf(un.semi); g.lineJoin = g.lineCap = 'round'; g.beginPath();
       const ev = Math.max(1, Math.floor((un.e - un.s) / (W * 1.5) * 1)); let on = false;
       for (let i = Math.max(un.s, Math.floor(V.t0 / H)); i <= Math.min(un.e, Math.ceil(t1 / H)); i += ev) { const c = A.contour[i]; if (isNaN(c)) { on = false; continue; } if (on) g.lineTo(x(i * H), y(c)); else g.moveTo(x(i * H), y(c)); on = true; }
-      g.stroke(); g.restore();
+      for (const [w, al] of [[gw + blur * 1.2, 0.12], [gw + blur * 0.5, 0.22], [gw, 1]]) { g.lineWidth = w; g.globalAlpha = al; g.stroke(); }
+      g.globalAlpha = 1; g.restore();
     }
   }
   if (!OUT) moFrame({ g, x, y, top, bot, l: P.l, r: W - P.r, colOf, CARD, ct, A, H, V, au }); // a rāg phrase, as it's sung (0873)
@@ -7101,8 +7189,13 @@ function rvDraw() {
       }
     }
     if (!isNaN(cc) && y(cc) > top + 4) {
-      g.fillStyle = colOf(rvNear(cc)); g.shadowColor = g.fillStyle; g.shadowBlur = 8 + 14 * lev; // the dot as big and bright as the voice is loud
-      g.beginPath(); g.arc(cx, y(cc), 4.2 + 3.2 * lev, 0, 7); g.fill(); g.shadowBlur = 0;
+      // the dot as big and bright as the voice is loud. Its glow is a soft gradient: a canvas shadow blur is worked
+      // out afresh on every frame, and on the iPad that was a steady cost while it played
+      const col = colOf(rvNear(cc)), rgb = rvRGB(col), dy = y(cc), r = 4.2 + 3.2 * lev, gr = r + 8 + 14 * lev;
+      const halo = g.createRadialGradient(cx, dy, r * 0.5, cx, dy, gr);
+      halo.addColorStop(0, `rgba(${rgb}, 0.6)`); halo.addColorStop(0.45, `rgba(${rgb}, 0.22)`); halo.addColorStop(1, `rgba(${rgb}, 0)`);
+      g.fillStyle = halo; g.beginPath(); g.arc(cx, dy, gr, 0, 7); g.fill();
+      g.fillStyle = col; g.beginPath(); g.arc(cx, dy, r, 0, 7); g.fill();
       g.strokeStyle = CARD; g.lineWidth = 2; g.stroke();
     }
   }
@@ -7127,6 +7220,7 @@ function rvDraw() {
       let lastX = -1e9;
       A.phrases.forEach((p, i) => { const px = X(p.s * H); if (px - lastX < 26 || !p.units.length) return; q.fillRect(px, 0, 1, 4); q.fillText(String(i + 1), px + 2, 1); lastX = px; });
       moOverMarks(q, X, h); // 0873
+      partsOver(q, X, h, ink); // talking, in a class recording (0874)
     }
     o.drawImage(O, 0, 0, w, h);
     moOverPop(o, X, h);
@@ -8509,6 +8603,109 @@ function moFrame(E) {
   if ((MO.cur || MO.stars.length || MO.dim) && au.paused && !MO.raf) MO.raf = requestAnimationFrame(() => { MO.raf = 0; rvDraw(); });
 }
 /* ------------------------------------------------------------------ *
+ *  Talking and singing in a class recording. A whole class has your teacher explaining between the singing; this
+ *  finds those stretches from the pitch line alone, so the graph can shade them, playback can skip them, and the
+ *  practice cards don't pick a sentence as a hard passage.
+ *  Singing holds svaras: in a sung stretch the voice sits on a note (a held note of the graph, 0.25 s or more) for a
+ *  good part of the time it's voiced. Speech glides through short voiced bits and holds almost nothing. So each
+ *  2 s window is sung, talked or quiet by how much of it is voiced and how much of that is held (or, for a quick run,
+ *  how much is voiced in unbroken stretches: speech is broken up by its consonants); then short pieces
+ *  are folded into their neighbours (a "haan" between two lines is still singing, a sung example of a few notes in
+ *  the middle of an explanation is still talking). Read from the 27-minute class of Apr 16, 2024 (the mix and the
+ *  voice alone): talking windows hold 0–10% of what's voiced, singing 35–80%.
+ *  Self-contained down to "end parts pure" (tests/parts.test.cjs).
+ * ------------------------------------------------------------------ */
+/* ---- parts pure ---- */
+const PARTS = { win: 2, step: 0.5, held: 0.25, voiced: 0.15, sing: 0.22, run: 0.4, legato: 0.6, busy: 0.6, min: { sing: 5, talk: 8, quiet: 5 }, least: 20, longEnough: 120 };
+// A: the graph ({ hop, contour, phrases }). → [{ kind: 'sing' | 'talk' | 'quiet', s, e }] in seconds, end to end
+function recParts(A, K = PARTS) {
+  const H = A.hop, C = A.contour, N = C.length; if (!N) return [];
+  const held = new Uint8Array(N);
+  for (const p of A.phrases) for (const u of p.units) if (u.type === 'note' && (u.e - u.s) * H >= K.held) held.fill(1, Math.max(0, u.s), Math.min(N, u.e));
+  // running sums, so each window is two lookups
+  const sv = new Float64Array(N + 1), sh = new Float64Array(N + 1);
+  // a quick run (a tān, a fast sargam) holds no svara for long, but its voice runs on unbroken; speech is broken up by
+  // its consonants into voiced bits of a fifth of a second or so. So: the voiced frames in unbroken runs of 0.4 s+
+  const legato = new Uint8Array(N);
+  for (let i = 0; i < N;) { if (C[i] !== C[i]) { i++; continue; } let j = i; while (j < N && C[j] === C[j]) j++; if ((j - i) * H >= K.run) legato.fill(1, i, j); i = j; }
+  const sl = new Float64Array(N + 1);
+  for (let i = 0; i < N; i++) { const v = C[i] === C[i] ? 1 : 0; sv[i + 1] = sv[i] + v; sh[i + 1] = sh[i] + (v && held[i]); sl[i + 1] = sl[i] + legato[i]; }
+  const W = Math.max(1, Math.round(K.win / H)), S = Math.max(1, Math.round(K.step / H)), segs = [];
+  for (let c = 0; c < N; c += S) {
+    const a = Math.max(0, c - (W >> 1)), b = Math.min(N, a + W), v = sv[b] - sv[a], h = sh[b] - sh[a], l = sl[b] - sl[a];
+    const kind = v < K.voiced * (b - a) ? 'quiet' : h >= K.sing * v || (v >= K.busy * (b - a) && l >= K.legato * v) ? 'sing' : 'talk';
+    const s = c * H, e = Math.min(N, c + S) * H, last = segs.at(-1);
+    if (last && last.kind === kind) last.e = e; else segs.push({ kind, s, e });
+  }
+  // fold the shortest piece that's too short into a neighbour, until none is: into the longer neighbour, or into
+  // singing when quiet sits between two sung pieces (a breath)
+  for (;;) {
+    let k = -1, best = Infinity;
+    segs.forEach((x, i) => { const d = x.e - x.s; if (segs.length > 1 && d < K.min[x.kind] && d < best) { best = d; k = i; } });
+    if (k < 0) break;
+    const x = segs[k], L = segs[k - 1], R = segs[k + 1];
+    const into = !L ? R : !R ? L : x.kind === 'quiet' && L.kind === 'sing' && R.kind === 'sing' ? L : (L.e - L.s) >= (R.e - R.s) ? L : R;
+    if (into === L) L.e = x.e; else R.s = x.s;
+    segs.splice(k, 1);
+    for (let i = segs.length - 1; i > 0; i--) if (segs[i].kind === segs[i - 1].kind) { segs[i - 1].e = segs[i].e; segs.splice(i, 1); }
+  }
+  return segs;
+}
+// worth showing: a recording of two minutes or more with at least 20 s of talking in it
+function recTalk(parts, dur, K = PARTS) {
+  const talk = parts.filter(x => x.kind === 'talk');
+  const secs = talk.reduce((t, x) => t + x.e - x.s, 0);
+  return dur >= K.longEnough && secs >= K.least ? { secs, talk } : null;
+}
+// the part to skip to the end of, at time t (talk, or quiet that's long): null when t is in singing
+function recSkipAt(parts, t) {
+  const x = parts.find(x => t >= x.s && t < x.e);
+  return x && x.kind !== 'sing' ? x : null;
+}
+/* ---- end parts pure ---- */
+
+// in the app: worked out once per graph (it goes by the held notes, so a new Sa redoes it with them)
+const partsOf = A => (A.parts ??= recParts(A));
+const talkOf = A => (A.talk === undefined ? (A.talk = recTalk(partsOf(A), A.duration)) : A.talk);
+// is phrase p (frames) mostly in talking?
+function partsTalkPhrase(A, p) {
+  const T = talkOf(A); if (!T) return false;
+  const s = p.s * A.hop, e = p.e * A.hop; let o = 0;
+  for (const x of T.talk) o += Math.max(0, Math.min(e, x.e) - Math.max(s, x.s));
+  return o > 0.5 * (e - s);
+}
+// the header's line: how much is talking, and the switch to skip it
+function partsMeta(A) {
+  const T = talkOf(A); if (!T) return '';
+  const on = !!PREFS.skipTalk, m = Math.max(1, Math.round(T.secs / 60));
+  return `<button type="button" class="linkbtn rv-talk" id="rvTalk" aria-pressed="${on}" title="Your teacher talking, found from the pitch line: shaded on the strip under the graph">${on ? `Skipping ${m} min of talking` : `${m} min of talking · skip it`}</button>`;
+}
+// while it plays with Skip on: past each stretch of talking (not inside a loop you've set, and not while singing over it)
+function partsSkip(au) {
+  const A = REC.A; if (!PREFS.skipTalk || au.paused || REC.V.loop || SING.on || !talkOf(A)) return;
+  const x = recSkipAt(partsOf(A), au.currentTime);
+  if (x && x.e - au.currentTime > 0.4) au.currentTime = Math.min(A.duration, x.e);
+}
+// on the strip of the whole recording: talking as a faint grey band with "talk" where there's room
+function partsOver(o, X, h, ink) {
+  const T = talkOf(REC.A); if (!T) return;
+  o.font = '600 9px Inter, sans-serif'; o.textBaseline = 'bottom'; o.textAlign = 'left';
+  for (const x of T.talk) {
+    const a = X(x.s), b = Math.max(a + 2, X(x.e));
+    o.fillStyle = ink(0.09); o.fillRect(a, 0, b - a, h);
+    if (b - a > 30) { o.fillStyle = ink(0.45); o.fillText('talk', a + 3, h - 2); }
+  }
+}
+function initParts() {
+  $('rvMeta').addEventListener('click', e => {
+    if (!e.target.closest('#rvTalk')) return;
+    savePref('skipTalk', !PREFS.skipTalk);
+    const b = $('rvTalk'), m = Math.max(1, Math.round(talkOf(REC.A).secs / 60));
+    b.setAttribute('aria-pressed', !!PREFS.skipTalk); b.textContent = PREFS.skipTalk ? `Skipping ${m} min of talking` : `${m} min of talking · skip it`;
+    if (PREFS.skipTalk) partsSkip($('rvAudio'));
+  });
+}
+/* ------------------------------------------------------------------ *
  *  The feel of a recording's sound, for the graph (rvDraw): read once from the pitch, the level and the held
  *  svaras, every 10 ms, so the line can be as wide as the voice is loud, a glide can pass through its svaras'
  *  colours, and the playhead can show a hold opening and Sa and Pa ringing. Nothing here runs on a timer: it is
@@ -8889,7 +9086,8 @@ function initRecLines() {
 function recHardest(A) {
   const H = A.hop;
   const score = p => p.hard.length * 2 + p.trans.filter(t => t.type === 'unclear').length + p.units.filter(u => u.type !== 'note').length + p.trans.filter(t => t.type !== 'unclear').length * 0.5;
-  const ranked = A.phrases.map((p, i) => [p, i]).filter(([p]) => p.hard.length && (p.e - p.s) * H > 1.2 && p.line.trim())
+  // never a stretch of your teacher talking (0874): speech glides about and reads as all meend and leaps
+  const ranked = A.phrases.map((p, i) => [p, i]).filter(([p]) => p.hard.length && (p.e - p.s) * H > 1.2 && p.line.trim() && !partsTalkPhrase(A, p))
     .sort((a, b) => score(b[0]) - score(a[0]));
   const secs = (A.contour?.length || A.phrases.at(-1)?.e || 0) * H, most = Math.max(6, Math.min(15, Math.round(secs / 20)));
   const top = ranked.length ? score(ranked[0][0]) : 0;
@@ -8964,13 +9162,15 @@ function rvPractice() {
       const line = recLineOf(p, A, REC.lines, r.clips), on = recGot(r, p);
       return `<div class="pp${on ? ' got' : ''}${REC.card === i ? ' live' : ''}" data-i="${i}">
         <canvas class="pp-spark" aria-hidden="true" data-i="${i}"></canvas>
-        <div class="pp-b"><div class="pp-h"><b>${line || 'Phrase ' + (i + 1)}</b><a role="button" tabindex="0" data-pgo="${i}">${rvFmt(p.s * A.hop).replace(/\.\d$/, '')}</a></div>${singHistoryHTML(r, p)}
+        <div class="pp-b"><div class="pp-h"><b>${line || 'Phrase ' + (i + 1)}</b><a role="button" tabindex="0" data-pgo="${i}">${rvFmt(p.s * A.hop).replace(/\.\d$/, '')}</a></div>${singHistoryHTML(r, p)}${passageBtn(r, p, i)}
           <div class="pp-l">${rvLineHTML(p.line)}</div>
           <ul class="pp-tips">${recTips(p, A).map(t => `<li>${t}</li>`).join('')}</ul></div>
         <div class="pp-a"><button class="pbtn" data-pview="${i}" title="Show it close up on the graph at the top">View in graph</button><button class="pbtn" data-pplay="${i}">▶ Listen</button><button class="pbtn" data-ploop="${i}">Loop</button><button class="pbtn" data-pslow="${i}" title="Loop it at 0.75×">Slow</button><button class="pbtn" data-pnotes="${i}" title="The svaras found in it, played on a keyboard">Notes</button><button class="pbtn pp-got" data-pgot="${i}" aria-pressed="${on}">${on ? '✓ Got it' : 'Got it → next'}</button></div>
+        ${passageBox(i)}
       </div>`;
     }).join('');
   box.querySelectorAll('.pp-spark').forEach(cv => recSpark(cv, A.phrases[+cv.dataset.i], A));
+  for (const i of PO.open) passageRender(i); // your takes of a passage stay open (08936)
   rvButtons();  rvTabCounts();
 }
 function initRecPractice() {
@@ -9583,6 +9783,115 @@ function initTakes() {
   };
   $('rvTakes').addEventListener('click', click);
   $('rvMe').addEventListener('click', e => { if (e.target.closest('[data-take]')) { rvTab('takes'); click(e); } });
+}
+/* ------------------------------------------------------------------ *
+ *  A passage over the weeks: on a practice card you've sung over, "Your takes" opens every take of that passage,
+ *  oldest first, one row each: the day, your line in rose over your teacher's (the same scale in every row, so
+ *  you can see the line settle week by week), the match, and ▶ to hear that take on just this passage.
+ *  Read from what Sing over already keeps: each take's line and Sa ('takes' store, 08935) and its scores on the
+ *  recording (r.takes). Nothing new is stored. Pure down to "end passage pure" (tests/passage.test.cjs).
+ * ------------------------------------------------------------------ */
+/* ---- passage pure ---- */
+const PO_ROWS = 8; // the latest this many takes of a passage are shown
+// a take's line over frames s..e of the recording (hop h, Sa sa), in cents from that Sa; NaN where it wasn't sung.
+// The take keeps its own Sa and hop, and its line only from l0, so it's read across as takeLine does
+function passageLine(t, sa, h, s, e) {
+  const off = 1200 * Math.log2(t.sa / sa), k = t.hop / h, L = new Float32Array(Math.max(0, e - s)).fill(NaN);
+  for (let i = s; i < e; i++) { const v = t.line?.[Math.round(i / k) - (t.l0 || 0)]; if (v === v && v !== undefined) L[i - s] = v + off; }
+  return L;
+}
+// the takes that scored this passage (its start within 0.3 s, as singHistory matches), oldest first, the latest
+// PO_ROWS: { at, v, id, t } with t the take itself where its voice was kept
+function passageRows(takes, have, ps) {
+  const out = [];
+  for (const x of takes || []) {
+    const k = Object.keys(x.sc || {}).find(k => Math.abs(+k - ps) <= 30); if (k == null) continue;
+    out.push({ at: x.at, v: x.sc[k], id: x.id || null, t: (x.id && have.get(x.id)) || null });
+  }
+  return out.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)).slice(-PO_ROWS);
+}
+// one line for the top: first and last match and the days between, "52% on Nov 13 → 81% today, up 29"
+function passageSum(rows, now = new Date()) {
+  if (!rows.length) return '';
+  const a = rows[0], b = rows.at(-1), day = iso => { const d = new Date(iso), n = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : 'on ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+  if (rows.length === 1) return `One take so far: ${b.v}% ${day(b.at)}`;
+  const d = b.v - a.v;
+  return `${a.v}% ${day(a.at)} → ${b.v}% ${day(b.at)}${d > 0 ? `, up ${d}` : d < 0 ? `, down ${-d}` : ', the same'}`;
+}
+/* ---- end passage pure ---- */
+
+const PO = { rec: null, open: new Set(), job: 0 };
+function passageBtn(r, p, i) {
+  if (PO.rec !== r.id) { PO.rec = r.id; PO.open = new Set(); }
+  if (!singHistory(r, p).length) return '';
+  const on = PO.open.has(i);
+  return `<button type="button" class="linkbtn pp-ovb" data-pover="${i}" aria-expanded="${on}">${on ? 'Hide your takes' : 'Your takes'}</button>`;
+}
+const passageBox = i => `<div class="pp-ov" data-ov="${i}"${PO.open.has(i) ? '' : ' hidden'}></div>`;
+
+async function passageRender(i) {
+  const box = $('rvHard')?.querySelector(`.pp-ov[data-ov="${i}"]`), A = REC.A, r = REC.cur; if (!box || !A || !r) return;
+  const job = ++PO.job, have = new Map((await takeOf(r.id)).map(t => [t.id, t]));
+  if (job !== PO.job || REC.cur !== r || REC.A !== A || !box.isConnected) return;
+  const p = A.phrases[i], rows = passageRows(r.takes, have, p.s), best = Math.max(...rows.map(x => x.v));
+  box.innerHTML = `<div class="po-k">${passageSum(rows)}</div>` + rows.map((x, j) =>
+    `<div class="po-r"><span class="po-d">${new Date(x.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>` +
+    (x.t ? `<canvas class="po-c" data-j="${j}" aria-label="Your line over your teacher's, ${x.v}%"></canvas>` : '<span class="po-c po-none">Scores only</span>') +
+    `<span class="po-v${x.v === best && rows.length > 1 ? ' best' : ''}">${x.v}%</span>` +
+    (x.t ? `<button type="button" class="pbtn po-play" data-potake="${x.id}" data-poi="${i}" aria-label="Hear this take of the passage">${ICON.play}</button>` : '<span></span>') + '</div>').join('');
+  box.querySelectorAll('.po-c[data-j]').forEach(cv => passageDraw(cv, A, p, rows[+cv.dataset.j].t));
+}
+// the teacher's line in svara colour, softened, and yours over it in rose with a thin card-coloured edge, as on the
+// graph; the scale is the teacher's passage (±80¢, half an octave at least), the same in every row
+function passageDraw(cv, A, p, t) {
+  const d = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  const css = getComputedStyle(cv), col = k => css.getPropertyValue('--sv-' + ROM[rvSv(k)]).trim() || '#FF7D38';
+  const ME = css.getPropertyValue('--st-me').trim() || '#D6336C', CARD = css.getPropertyValue('--st-card').trim() || '#F1EFEA';
+  let lo = Infinity, hi = -Infinity;
+  for (let i = p.s; i < p.e; i++) { const c = A.contour[i]; if (!isNaN(c)) { lo = Math.min(lo, c); hi = Math.max(hi, c); } }
+  if (lo === Infinity) return;
+  lo -= 80; hi += 80; if (hi - lo < 600) { const m = (hi + lo) / 2; lo = m - 300; hi = m + 300; }
+  const X = i => 2 + i / (p.e - p.s) * (w - 4), Y = c => Math.max(1, Math.min(h - 1, 2 + (hi - c) / (hi - lo) * (h - 4)));
+  g.lineCap = g.lineJoin = 'round';
+  g.globalAlpha = 0.45; g.lineWidth = 2;
+  let on = false, cur = null;
+  for (let i = p.s; i < p.e; i++) {
+    const c = A.contour[i];
+    if (isNaN(c)) { if (on) g.stroke(); on = false; continue; }
+    const cc = col(rvNear(c));
+    if (!on || cc !== cur) { if (on) { g.lineTo(X(i - p.s), Y(c)); g.stroke(); } g.beginPath(); g.moveTo(X(i - p.s), Y(c)); g.strokeStyle = cur = cc; on = true; }
+    else g.lineTo(X(i - p.s), Y(c));
+  }
+  if (on) g.stroke();
+  g.globalAlpha = 1;
+  const L = passageLine(t, A.sa, A.hop, p.s, p.e);
+  for (const [lw, c] of [[4, CARD], [2, ME]]) {
+    g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); on = false;
+    for (let i = 0; i < L.length; i++) { const v = L[i]; if (isNaN(v)) { on = false; continue; } if (on) g.lineTo(X(i), Y(v)); else g.moveTo(X(i), Y(v)); on = true; }
+    g.stroke();
+  }
+}
+// ▶ on a row: that take with the recording silent (You), looping just this passage
+async function passagePlay(id, i) {
+  const A = REC.A, p = A?.phrases[i]; if (!p) return;
+  await takeOn(id, 'you');
+  if (REC.A !== A) return;
+  rvShow(p); rvSetLoop(p);
+  const au = $('rvAudio'); au.currentTime = REC.V.loop[0]; au.play();
+}
+
+function initPassage() {
+  $('rvHard').addEventListener('click', e => {
+    const b = e.target.closest('[data-pover],[data-potake]'); if (!b) return;
+    if (b.dataset.potake) { passagePlay(b.dataset.potake, +b.dataset.poi); return; }
+    const i = +b.dataset.pover, box = $('rvHard').querySelector(`.pp-ov[data-ov="${i}"]`), open = !PO.open.has(i);
+    if (open) PO.open.add(i); else PO.open.delete(i);
+    b.setAttribute('aria-expanded', open); b.textContent = open ? 'Hide your takes' : 'Your takes';
+    if (box) { box.hidden = !open; if (open) passageRender(i); }
+  });
+  addEventListener('resize', () => { if (!$('recv').hidden && REC.A) for (const i of PO.open) passageRender(i); });
 }
 /* ------------------------------------------------------------------ *
  *  Sing freely: no recording, just you. Your Sa and a tanpura (Pa, Sa, Sa, low Sa; Ma or Ni where the rāg has
@@ -11993,6 +12302,116 @@ function initJump() {
     if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); return sheet.hidden ? jumpOpen() : jumpClose(); }
     // "/" opens it too, unless you're typing somewhere
     if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest?.('input, textarea, select, [contenteditable]')) { e.preventDefault(); jumpOpen(); }
+  });
+}
+/* ------------------------------------------------------------------ *
+ *  Find a phrase in every recording. On the Recordings page, Find a phrase opens a keypad of the twelve svaras: tap
+ *  a run of them (n D N S, or G m D n Ṡ…) and every place a recording sings them is listed, the recording with the
+ *  most first, each time a tap away (the graph opens there and loops it).
+ *  It looks in the svaras each graph names (its sure notes, a svara sung again at once being one, one short passing
+ *  note allowed inside), by svara and not octave, with momentsCore's matching (0873), the way a rāg's own phrases are
+ *  found on the graph. The notes are read from each recording the first time you search (about half a second for 50
+ *  recordings on a Mac) and kept while the page is open; nothing new is stored. Pure down to "end find pure".
+ * ------------------------------------------------------------------ */
+/* ---- find pure ---- */
+// a recording's sure notes, as a graph that momentsCore.find can read: one phrase holding them all
+function findLite(A) {
+  const units = [];
+  for (const p of A.phrases) for (const u of p.units) if (u.type === 'note' && u.conf !== 'low') units.push({ type: 'note', semi: u.semi, s: u.s, e: u.e });
+  return { hop: A.hop, phrases: [{ units }] };
+}
+// every recording that sings the svaras pcs (semitones from Sa, 0–11), the one with the most first, then the newest:
+// [{ id, hits: [{ on, end }] }] (seconds). ix: [{ id, when, A }] with A from findLite
+function findAcross(core, ix, pcs) {
+  if (pcs.length < 2) return [];
+  const ph = { kind: 'find', notes: pcs, shape: false };
+  return ix.map(x => ({ id: x.id, when: x.when, hits: core.find(x.A, [ph]).map(m => ({ on: m.on, end: m.end })) }))
+    .filter(x => x.hits.length).sort((a, b) => b.hits.length - a.hits.length || b.when - a.when);
+}
+/* ---- end find pure ---- */
+
+const FIND_SV = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const FIND = { on: false, pcs: [], ix: new Map(), core: null, job: 0, busy: '' };
+// a recording's notes, analysed as its graph would be (its piece's or chosen rāg, its Sa as set or as last heard);
+// kept until it changes
+function findIx(r) {
+  const key = `${r.changed || r.added}|${r.v || 1}|${r.sa || r.saFound || ''}|${r.piece || r.raagId || ''}`, have = FIND.ix.get(r.id);
+  if (have?.key === key) return have;
+  const piece = BANDISHES.find(b => b.id === r.piece), rg = !piece && RAAGS.find(x => x.id === r.raagId), sc = piece ? piece.scale : rg?.scale;
+  const svaras = sc ? [...new Set([...sc.asc, ...sc.desc].map(t => SV_SEMI[t]))].sort((a, b) => a - b) : null;
+  const A = recCore().analyse({ hop: r.hop, hz: r.hz, rms: r.rms }, { sa: r.sa || r.saFound || null, svaras, raagName: piece ? piece.raagName : rg?.name || '' });
+  const x = { id: r.id, key, when: +recWhen(r), A: findLite(A) };
+  FIND.ix.set(r.id, x);
+  return x;
+}
+// all of them, a few at a time so the page keeps answering; the count shows while it reads
+async function findIndex(all, job) {
+  const out = [];
+  for (let i = 0; i < all.length; i++) {
+    if (job !== FIND.job) return null;
+    try { if (all[i].hz) out.push(findIx(all[i])); } catch {}
+    if (i % 4 === 3) { FIND.busy = `Reading your recordings… ${i + 1} of ${all.length}`; findResults(null); await new Promise(r => setTimeout(r, 0)); }
+  }
+  FIND.busy = '';
+  return out;
+}
+
+function findRender() {
+  const box = $('rlFind'); if (!box) return;
+  box.hidden = !FIND.on; $('rlFindB')?.setAttribute('aria-expanded', FIND.on);
+  if (!FIND.on) return;
+  box.innerHTML = `<div class="rf-q" aria-live="polite">${FIND.pcs.length ? FIND.pcs.map(k => rvSvHTML(k)).join(' ') : '<span class="m">Tap the svaras of a phrase, in order</span>'}</div>
+    <div class="rf-keys" role="group" aria-label="Svaras">${FIND_SV.map(k => `<button type="button" class="rf-k" data-rf="${k}" aria-label="${RG_SV[k]}">${rvSvHTML(k)}</button>`).join('')}
+      <button type="button" class="rf-k rf-back" data-rf="back" aria-label="Take off the last svara"${FIND.pcs.length ? '' : ' disabled'}>⌫</button></div>
+    <div class="rf-a"><button type="button" class="linkbtn" data-rf="clear"${FIND.pcs.length ? '' : ' hidden'}>Clear</button><button type="button" class="linkbtn" data-rf="close">Done</button></div>
+    <div class="rf-res" id="rfRes"></div>`;
+  findRun();
+}
+async function findRun() {
+  const job = ++FIND.job;
+  if (FIND.pcs.length < 3) { FIND.busy = ''; findResults(FIND.pcs.length ? 'more' : 'none'); return; }
+  FIND.core ??= momentsCore();
+  let all = []; try { all = await recAllShown(); } catch {}
+  const ix = await findIndex(all, job); if (!ix || job !== FIND.job) return;
+  findResults(findAcross(FIND.core, ix, FIND.pcs), all);
+}
+function findResults(res, all = RL.all) {
+  const el = $('rfRes'); if (!el) return;
+  if (res === 'none') { el.innerHTML = ''; return; }
+  if (res === 'more') { el.innerHTML = '<p class="rf-m">At least three svaras, so it isn\'t everywhere.</p>'; return; }
+  if (!res) { el.innerHTML = `<p class="rf-m">${FIND.busy}</p>`; return; }
+  if (!res.length) { el.innerHTML = '<p class="rf-m">Not sung in any of your recordings.</p>'; return; }
+  const byId = new Map(all.map(r => [r.id, r])), n = res.reduce((t, x) => t + x.hits.length, 0);
+  el.innerHTML = `<p class="rf-m">Sung ${n} time${n > 1 ? 's' : ''} in ${res.length} recording${res.length > 1 ? 's' : ''}</p>` + res.slice(0, 40).map(x => {
+    const r = byId.get(x.id); if (!r) return '';
+    // under the name: its rāg, its piece when the name isn't the piece's, and the day when the name doesn't say it
+    const i = rlInfo(r), sub = [i.raag && `Rāg ${i.raag}`, !i.byPiece && i.b && rlPiece(i.b), !/\d{4}$/.test(i.name) && i.when.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })].filter(Boolean).join(' · ');
+    return `<div class="rf-r"><div class="rf-t"><b>${rlEsc(i.name)}</b><span>${rlEsc(sub)}</span></div>
+      <div class="rf-at"><span class="rf-n">${x.hits.length}×</span>${x.hits.slice(0, 12).map(h => `<button type="button" class="rf-go" data-rfid="${x.id}" data-on="${h.on.toFixed(2)}" data-end="${h.end.toFixed(2)}">${rvFmt(h.on).replace(/\.\d$/, '')}</button>`).join('')}${x.hits.length > 12 ? `<span class="rf-more">+${x.hits.length - 12}</span>` : ''}</div></div>`;
+  }).join('');
+}
+// a hit: its graph opens there, the phrase looped, playing from a little before so you hear it arrive
+async function findGo(id, on, end) {
+  await recOpen(id);
+  const A = REC.A; if (REC.cur?.id !== id || !A) return;
+  const p = { s: Math.round(on / A.hop), e: Math.round(end / A.hop) };
+  rvShow(p); rvSetLoop(p);
+  const au = $('rvAudio'); au.currentTime = REC.V.loop[0]; au.play();
+}
+
+function initFind() {
+  const b = $('rlFindB'), box = $('rlFind'); if (!b || !box) return;
+  b.addEventListener('click', () => { FIND.on = !FIND.on; findRender(); if (FIND.on) box.querySelector('.rf-k')?.focus(); });
+  box.addEventListener('click', e => {
+    const go = e.target.closest('[data-rfid]');
+    if (go) { findGo(go.dataset.rfid, +go.dataset.on, +go.dataset.end); return; }
+    const k = e.target.closest('[data-rf]')?.dataset.rf; if (k == null) return;
+    if (k === 'close') { FIND.on = false; FIND.job++; findRender(); b.focus(); return; }
+    if (k === 'clear') FIND.pcs = [];
+    else if (k === 'back') FIND.pcs.pop();
+    else if (FIND.pcs.length < 10) FIND.pcs.push(+k);
+    const keep = document.activeElement?.dataset?.rf; findRender();
+    if (keep != null) box.querySelector(`[data-rf="${keep}"]`)?.focus();
   });
 }
 /* ------------------------------------------------------------------ *
